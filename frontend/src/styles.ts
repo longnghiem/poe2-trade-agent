@@ -102,7 +102,12 @@ export const statGroupTitleCls =
 // Template cards
 // Each folder starts with a line above it, so the folders stand apart.
 export const folderSectionCls = 'mt-6 border-t border-zinc-700 pt-3'
-export const folderTitleCls = 'mb-2 text-lg font-semibold text-zinc-300'
+export const folderTitleCls = 'mb-2 flex items-center gap-2 text-lg font-semibold text-zinc-300'
+// The pencil after a folder name, and the box that replaces the name while renaming.
+export const folderRenameButtonCls =
+  'flex size-7 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-zinc-700 hover:text-sky-400'
+export const folderNameInputCls =
+  'rounded border border-amber-400 bg-zinc-800 px-2 py-0.5 text-base font-normal text-amber-200 focus:outline-none'
 // The folder name as a button that shows or hides the folder's templates.
 export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-zinc-100'
 // How many templates the folder has, after its name.
@@ -116,6 +121,12 @@ export const cardClickableCls =
 export const cardRippleCls = 'pointer-events-none absolute rounded-full bg-zinc-300 animate-ripple'
 export const cardHeaderCls = 'flex items-center gap-2'
 export const cardTitleCls = 'font-semibold'
+// The card's name as a link to the trade site whose ::after covers the whole card, so a click,
+// Ctrl+click or middle-click anywhere on the card opens the link (the last two in a background tab).
+export const cardLinkCls =
+  "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+// Sits above that covering link, so the buttons and the star get their own clicks.
+export const aboveCardLinkCls = 'relative z-10'
 export const cardActionsCls = 'mt-auto flex flex-wrap gap-2 pt-2'
 // A square button with only an icon; the color classes below set the icon's color.
 export const iconButtonCls =
@@ -142,6 +153,8 @@ export const filterSelectCls = `${selectCls} w-48`
 
 // Tag filter chips
 export const chipListCls = 'mb-2 flex flex-wrap gap-2'
+// The tags to pick from in the template form: about four rows, then it scrolls.
+export const tagChoiceListCls = 'mb-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto'
 export const chipCls = 'rounded-full border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800'
 export const chipActiveCls =
   'rounded-full border border-amber-400 bg-amber-400 px-3 py-1 text-sm text-zinc-900'

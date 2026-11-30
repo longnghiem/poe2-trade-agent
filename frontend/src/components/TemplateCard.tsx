@@ -1,12 +1,15 @@
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'react'
 import type { Template } from '../api/schemas'
+import { useTemplateTradeLink } from '../hooks/useTradeLinks'
 import { categoryLabel, currencyLabel } from '../lib/tradeOptions'
 import {
+  aboveCardLinkCls,
   cardActionsCls,
   cardClickableCls,
   cardCls,
   cardRippleCls,
   cardHeaderCls,
+  cardLinkCls,
   cardTitleCls,
   favoriteButtonCls,
   favoriteOffCls,
@@ -26,7 +29,10 @@ interface TemplateCardProps {
   byline?: string
   /** Shows the star that adds the template to Favorites or takes it out; without it, no star. */
   onToggleFavorite?: () => void
-  /** Called when the card is clicked (not one of its buttons), or on Enter; opens the template on the trade site. */
+  /**
+   * Opens the template on the trade site when the card is clicked (not one of its buttons) or gets Enter,
+   * while its link isn't there yet; once it is, the card is that link.
+   */
   onOpen: () => void
 }
 
@@ -47,6 +53,7 @@ export function TemplateCard({
   onOpen,
 }: TemplateCardProps) {
   const [ripple, setRipple] = useState<Ripple | null>(null)
+  const { data: tradeLink } = useTemplateTradeLink(template)
 
   // A faint circle grows from where the pointer came in, about as wide as the card, and fades out.
   const startRipple = (e: MouseEvent<HTMLLIElement>) => {
@@ -72,8 +79,9 @@ export function TemplateCard({
   return (
     <li
       className={`${cardCls} ${cardClickableCls}`}
-      tabIndex={0}
-      aria-label={`Open ${template.name} on the trade site`}
+      // With the link, the link itself takes the focus and the clicks.
+      tabIndex={tradeLink ? undefined : 0}
+      aria-label={tradeLink ? undefined : `Open ${template.name} on the trade site`}
       onMouseEnter={startRipple}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
@@ -86,12 +94,27 @@ export function TemplateCard({
         />
       )}
       <div className={cardHeaderCls}>
-        <h4 className={cardTitleCls}>{template.name}</h4>
+        <h4 className={cardTitleCls}>
+          {tradeLink ? (
+            // A real link: the browser opens it in a new tab, or in the background on Ctrl+click or middle-click.
+            <a
+              className={cardLinkCls}
+              href={tradeLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open on the trade site (Ctrl+click or middle-click: in the background)"
+            >
+              {template.name}
+            </a>
+          ) : (
+            template.name
+          )}
+        </h4>
         {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
         {onToggleFavorite && (
           <button
             type="button"
-            className={`${favoriteButtonCls} ${template.is_favorite ? favoriteOnCls : favoriteOffCls}`}
+            className={`${favoriteButtonCls} ${aboveCardLinkCls} ${template.is_favorite ? favoriteOnCls : favoriteOffCls}`}
             aria-label={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
             aria-pressed={template.is_favorite}
             onClick={onToggleFavorite}
@@ -115,7 +138,7 @@ export function TemplateCard({
           ))}
         </ul>
       )}
-      <div className={cardActionsCls}>{actions}</div>
+      <div className={`${cardActionsCls} ${aboveCardLinkCls}`}>{actions}</div>
     </li>
   )
 }

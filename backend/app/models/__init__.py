@@ -3,6 +3,7 @@ app.models registers all tables on SQLModel.metadata."""
 
 from app.models.mod import Mod, ModPublic
 from app.models.template import (
+    FolderRename,
     LibraryTemplatePublic,
     Template,
     TemplateIn,
@@ -42,6 +43,7 @@ __all__ = [
     "TradeLinkResponse",
     "ParseTradeUrlRequest",
     "ParsedTradeUrl",
+    "FolderRename",
     "Template",
     "TemplateIn",
     "TemplatePublic",

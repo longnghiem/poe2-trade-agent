@@ -96,9 +96,31 @@ def test_list_templates_last_changed_first(client: TestClient) -> None:
     create(client, headers, "Second")
     assert list_names(client, headers) == ["Second", "First"]
 
-    client.put(f"{TEMPLATES_URL}/{first['id']}", json=first, headers=headers)
+    client.put(
+        f"{TEMPLATES_URL}/{first['id']}",
+        json=first | {"name": "First renamed"},
+        headers=headers,
+    )
 
-    assert list_names(client, headers) == ["First", "Second"]
+    assert list_names(client, headers) == ["First renamed", "Second"]
+
+
+def test_publish_and_favorite_keep_the_order(client: TestClient) -> None:
+    headers = register_and_login(client)
+    first = create(client, headers, "First")
+    create(client, headers, "Second")
+
+    client.put(
+        f"{TEMPLATES_URL}/{first['id']}",
+        json=first | {"is_public": True, "is_favorite": True},
+        headers=headers,
+    )
+
+    assert list_names(client, headers) == ["Second", "First"]
+    saved = client.get(f"{TEMPLATES_URL}/{first['id']}", headers=headers).json()
+    assert saved["is_public"] is True
+    assert saved["is_favorite"] is True
+    assert saved["updated_at"] == first["updated_at"]
 
 
 def test_get_template_returns_template(client: TestClient) -> None:
@@ -186,10 +208,67 @@ def test_get_unknown_template_returns_404(client: TestClient) -> None:
     assert response.status_code == 404
 
 
+def test_rename_folder_moves_only_my_templates_in_it(client: TestClient) -> None:
+    alice = register_and_login(client, "alice")
+    bob = register_and_login(client, "bob")
+    first = create(client, alice, "First")
+    create(client, alice, "Second")
+    client.post(
+        TEMPLATES_URL,
+        json=BODY_ARMOUR | {"name": "Other", "folder": "Other"},
+        headers=alice,
+    )
+    create(client, bob, "Bob's")
+
+    response = client.put(
+        f"{TEMPLATES_URL}/folders",
+        json={"old_name": "Warrior", "new_name": "Leveling"},
+        headers=alice,
+    )
+
+    assert response.status_code == 200
+    assert sorted(t["name"] for t in response.json()) == ["First", "Second"]
+    folders = {
+        t["name"]: t["folder"] for t in client.get(TEMPLATES_URL, headers=alice).json()
+    }
+    assert folders == {"First": "Leveling", "Second": "Leveling", "Other": "Other"}
+    assert [t["folder"] for t in client.get(TEMPLATES_URL, headers=bob).json()] == [
+        "Warrior"
+    ]
+    renamed = client.get(f"{TEMPLATES_URL}/{first['id']}", headers=alice).json()
+    assert renamed["updated_at"] == first["updated_at"]
+
+
+def test_rename_unknown_folder_returns_404(client: TestClient) -> None:
+    headers = register_and_login(client)
+
+    response = client.put(
+        f"{TEMPLATES_URL}/folders",
+        json={"old_name": "Nothing here", "new_name": "New"},
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_rename_folder_to_empty_name_returns_422(client: TestClient) -> None:
+    headers = register_and_login(client)
+    create(client, headers)
+
+    response = client.put(
+        f"{TEMPLATES_URL}/folders",
+        json={"old_name": "Warrior", "new_name": ""},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize(
     ("method", "path"),
     [
         ("POST", ""),
+        ("PUT", "/folders"),
         ("GET", ""),
         ("GET", f"/{uuid.uuid4()}"),
         ("PUT", f"/{uuid.uuid4()}"),

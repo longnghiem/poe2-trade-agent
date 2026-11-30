@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { TemplateIn } from '../api/templates'
 import { TemplateForm } from '../components/TemplateForm'
 import { useCreateTemplate, useTemplate, useUpdateTemplate } from '../hooks/useTemplates'
+import { loadLastFolder } from '../lib/lastFolder'
 import { mutedTextCls, pageTitleCls, statusErrorTextCls } from '../styles'
 
 /** The values a new template starts with. */
@@ -34,9 +36,11 @@ export function TemplateEditorPage() {
 function NewTemplate() {
   const navigate = useNavigate()
   const createMutation = useCreateTemplate()
+  // Starts in the folder of the last saved template.
+  const [initialValues] = useState(() => ({ ...EMPTY_TEMPLATE, folder: loadLastFolder() }))
   return (
     <TemplateForm
-      initialValues={EMPTY_TEMPLATE}
+      initialValues={initialValues}
       onSubmit={(data) => createMutation.mutate(data, { onSuccess: () => navigate('/') })}
       isPending={createMutation.isPending}
       error={createMutation.error}

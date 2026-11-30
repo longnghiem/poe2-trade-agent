@@ -1,6 +1,6 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import type { TradeSearch } from '../api/schemas'
+import type { Template, TradeSearch } from '../api/schemas'
 import { buildTradeLink, parseTradeUrl } from '../api/tradeLinks'
 import { useLeague } from '../league/useLeague'
 
@@ -64,4 +64,19 @@ export function useOpenOnTrade() {
     error: tradeLinkMutation.error,
     isPending: tradeLinkMutation.isPending,
   }
+}
+
+/**
+ * The trade-site URL of a saved template in the league from the header, fetched before any click so the
+ * card can be a real link. Asked once per template, league and version: a new `updated_at` (an edit)
+ * or another league asks again. `undefined` while it loads, and without a league.
+ */
+export function useTemplateTradeLink(template: Template) {
+  const { league } = useLeague()
+  return useQuery({
+    queryKey: ['tradeLink', league, template.id, template.updated_at],
+    queryFn: () => buildTradeLink(league.trim(), template),
+    enabled: league.trim() !== '',
+    staleTime: Infinity,
+  })
 }

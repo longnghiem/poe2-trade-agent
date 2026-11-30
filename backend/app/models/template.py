@@ -43,6 +43,13 @@ class TemplateIn(TradeSearch):
     is_favorite: bool = False
 
 
+class FolderRename(SQLModel):
+    """A folder to rename: all the user's templates in old_name move to new_name."""
+
+    old_name: str = Field(min_length=1, max_length=50)
+    new_name: str = Field(min_length=1, max_length=50)
+
+
 class TemplatePublic(TemplateIn):
     """What the API returns for a template."""
 

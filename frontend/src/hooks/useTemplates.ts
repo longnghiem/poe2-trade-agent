@@ -4,6 +4,7 @@ import {
   deleteTemplate,
   fetchTemplateById,
   fetchTemplates,
+  renameFolder,
   type TemplateIn,
   updateTemplate,
 } from '../api/templates'
@@ -53,6 +54,20 @@ export function useDeleteTemplate() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => deleteTemplate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TEMPLATES_QUERY_KEY }),
+  })
+}
+
+export interface RenameFolderVariables {
+  oldName: string
+  newName: string
+}
+
+/** Renames a folder (all your templates in it), then reloads the list. */
+export function useRenameFolder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ oldName, newName }: RenameFolderVariables) => renameFolder(oldName, newName),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TEMPLATES_QUERY_KEY }),
   })
 }

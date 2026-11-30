@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import type { Template } from '../api/schemas'
-import { CopyIcon, GlobeIcon, PencilIcon, SlidersIcon, TrashIcon } from '../components/icons'
+import { CopyIcon, PencilIcon, PublishIcon, SlidersIcon, TrashIcon } from '../components/icons'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
 import {
   useCreateTemplate,
   useDeleteTemplate,
+  useRenameFolder,
   useTemplates,
   useUpdateTemplate,
 } from '../hooks/useTemplates'
 import { useOpenOnTrade } from '../hooks/useTradeLinks'
+import { loadLastFolder, saveLastFolder } from '../lib/lastFolder'
 import { createLogger } from '../lib/logger'
 import {
   adjustIconCls,
@@ -23,6 +25,8 @@ import {
   duplicateIconCls,
   editIconCls,
   folderCountCls,
+  folderNameInputCls,
+  folderRenameButtonCls,
   folderSectionCls,
   folderTitleCls,
   folderToggleCls,
@@ -80,6 +84,38 @@ export function MyTemplatesPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   // The folders whose templates are hidden, remembered in localStorage.
   const [closedFolders, setClosedFolders] = useState(loadClosedFolders)
+
+  const renameMutation = useRenameFolder()
+  // The folder whose name is being edited, and the name typed so far.
+  const [renamingFolder, setRenamingFolder] = useState<string | null>(null)
+  const [newFolderName, setNewFolderName] = useState('')
+
+  const startRename = (folder: string) => {
+    setRenamingFolder(folder)
+    setNewFolderName(folder)
+  }
+
+  /** Renames the folder; the closed folders and the last folder in localStorage follow the new name. */
+  const finishRename = (oldName: string) => {
+    setRenamingFolder(null)
+    const newName = newFolderName.trim()
+    if (newName === '' || newName === oldName) return
+    renameMutation.mutate(
+      { oldName, newName },
+      {
+        onSuccess: () => {
+          if (closedFolders.has(oldName)) {
+            const closed = new Set(closedFolders)
+            closed.delete(oldName)
+            closed.add(newName)
+            localStorage.setItem(CLOSED_FOLDERS_KEY, JSON.stringify([...closed]))
+            setClosedFolders(closed)
+          }
+          if (loadLastFolder() === oldName) saveLastFolder(newName)
+        },
+      },
+    )
+  }
 
   const toggleFolder = (folder: string) => {
     const closed = new Set(closedFolders)
@@ -171,7 +207,11 @@ export function MyTemplatesPage() {
     ? templates.filter((template) => template.tags.includes(selectedTag))
     : templates
   const actionError =
-    updateMutation.error ?? deleteMutation.error ?? createMutation.error ?? openError
+    updateMutation.error ??
+    deleteMutation.error ??
+    createMutation.error ??
+    renameMutation.error ??
+    openError
 
   return (
     <>
@@ -200,18 +240,48 @@ export function MyTemplatesPage() {
       ].map(([folder, folderTemplates]) => (
         <section key={folder} className={folderSectionCls}>
           <h3 className={folderTitleCls}>
-            <button
-              type="button"
-              className={folderToggleCls}
-              aria-expanded={!closedFolders.has(folder)}
-              onClick={() => toggleFolder(folder)}
-            >
-              <span aria-hidden="true">{closedFolders.has(folder) ? '▸' : '▾'}</span>
-              {folder}
-              <span className={folderCountCls} aria-label={`${folderTemplates.length} templates`}>
-                {folderTemplates.length}
-              </span>
-            </button>
+            {renamingFolder === folder ? (
+              // Enter saves; Escape or clicking elsewhere keeps the old name.
+              <input
+                className={folderNameInputCls}
+                aria-label={`New name for ${folder}`}
+                title="Enter to save, Escape to cancel"
+                value={newFolderName}
+                maxLength={50}
+                autoFocus
+                onChange={(e) => setNewFolderName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') finishRename(folder)
+                  if (e.key === 'Escape') setRenamingFolder(null)
+                }}
+                onBlur={() => setRenamingFolder(null)}
+              />
+            ) : (
+              <button
+                type="button"
+                className={folderToggleCls}
+                aria-expanded={!closedFolders.has(folder)}
+                onClick={() => toggleFolder(folder)}
+              >
+                <span aria-hidden="true">{closedFolders.has(folder) ? '▸' : '▾'}</span>
+                {folder}
+                <span className={folderCountCls} aria-label={`${folderTemplates.length} templates`}>
+                  {folderTemplates.length}
+                </span>
+              </button>
+            )}
+            {/* Favorites and No folder aren't real folder names, so they can't be renamed. */}
+            {folder !== FAVORITES && folder !== NO_FOLDER && renamingFolder !== folder && (
+              <button
+                type="button"
+                className={folderRenameButtonCls}
+                aria-label={`Rename ${folder}`}
+                title="Rename folder"
+                onClick={() => startRename(folder)}
+              >
+                <PencilIcon />
+              </button>
+            )}
           </h3>
           {!closedFolders.has(folder) && (
             <>
@@ -245,7 +315,7 @@ export function MyTemplatesPage() {
                           aria-label={template.is_public ? 'Unpublish' : 'Publish to Library'}
                           title={template.is_public ? 'Unpublish' : 'Publish to Library'}
                         >
-                          <GlobeIcon />
+                          <PublishIcon />
                         </button>
                         <button
                           type="button"

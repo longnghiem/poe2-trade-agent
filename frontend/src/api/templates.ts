@@ -31,6 +31,14 @@ export function updateTemplate(id: string, data: TemplateIn): Promise<Template> 
   })
 }
 
+/** Calls `PUT /templates/folders`: moves all your templates in `oldName` to `newName`, and returns them. */
+export function renameFolder(oldName: string, newName: string): Promise<Template[]> {
+  return apiFetch('/templates/folders', z.array(templateSchema), {
+    method: 'PUT',
+    body: JSON.stringify({ old_name: oldName, new_name: newName }),
+  })
+}
+
 /** Calls `DELETE /templates/{id}`. */
 export function deleteTemplate(id: string): Promise<void> {
   return apiFetch(`/templates/${id}`, null, { method: 'DELETE' })
