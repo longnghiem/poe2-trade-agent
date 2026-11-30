@@ -6,9 +6,8 @@ import { useAuth } from '../auth/useAuth'
 import { CopyIcon, SlidersIcon } from '../components/icons'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
-import { useLeague } from '../hooks/useLeagues'
 import { useCopyTemplate, useLibrary } from '../hooks/useLibrary'
-import { TAB_BLOCKED_MESSAGE, useOpenOnTrade } from '../hooks/useTradeLinks'
+import { useOpenOnTrade } from '../hooks/useTradeLinks'
 import { CATEGORY_OPTIONS } from '../lib/tradeOptions'
 import {
   adjustIconCls,
@@ -36,15 +35,7 @@ export function LibraryPage() {
   const { username } = useAuth()
   // The template whose Open dialog is shown, or null.
   const [openedTemplate, setOpenedTemplate] = useState<LibraryTemplate | null>(null)
-  const { league } = useLeague()
-  const { openOnTrade, isTabBlocked, error: openError } = useOpenOnTrade()
-
-  // A click on a card opens the trade site at once. Without a league yet (no list, nothing typed
-  // before), the dialog opens instead, to type one.
-  const handleOpen = (template: LibraryTemplate) => {
-    if (league.trim() === '') setOpenedTemplate(template)
-    else openOnTrade(league, template)
-  }
+  const { openOnTrade, notice, error: openError } = useOpenOnTrade()
 
   const setFilter = (changed: Partial<LibraryFilters>) =>
     setFilters((old) => ({ ...old, ...changed }))
@@ -80,7 +71,7 @@ export function LibraryPage() {
           <TemplateCard
             key={template.id}
             template={template}
-            onOpen={() => handleOpen(template)}
+            onOpen={() => openOnTrade(template)}
             byline={`by ${template.owner_username}`}
             actions={
               <>
@@ -153,7 +144,7 @@ export function LibraryPage() {
       </div>
       {copyMutation.error && <p className={statusErrorTextCls}>{copyMutation.error.message}</p>}
       {openError && <p className={statusErrorTextCls}>{openError.message}</p>}
-      {isTabBlocked && <p className={statusErrorTextCls}>{TAB_BLOCKED_MESSAGE}</p>}
+      {notice && <p className={statusErrorTextCls}>{notice}</p>}
       {results}
       {openedTemplate && (
         <OpenOnTradeDialog template={openedTemplate} onClose={() => setOpenedTemplate(null)} />

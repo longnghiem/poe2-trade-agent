@@ -6,6 +6,7 @@ import './index.css'
 import App from './App.tsx'
 import { ApiError } from './api/client'
 import { AuthProvider } from './auth/AuthProvider'
+import { LeagueProvider } from './league/LeagueProvider'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <LeagueProvider>
+            <App />
+          </LeagueProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

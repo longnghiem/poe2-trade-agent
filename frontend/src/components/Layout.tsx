@@ -14,6 +14,7 @@ import {
   secondaryButtonCls,
 } from '../styles'
 import { Footer } from './Footer'
+import { LeagueSelect } from './LeagueSelect'
 
 /** Highlights the link of the page you're on. */
 function navLinkClassName({ isActive }: { isActive: boolean }) {
@@ -38,6 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   Library
                 </NavLink>
               </nav>
+              <LeagueSelect />
               <span className={mutedTextCls}>{username}</span>
               <button type="button" className={secondaryButtonCls} onClick={logout}>
                 Log out

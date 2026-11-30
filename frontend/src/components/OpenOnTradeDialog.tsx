@@ -1,7 +1,6 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
 import type { StatGroup, Template, TradeSearch } from '../api/schemas'
-import { useLeague } from '../hooks/useLeagues'
-import { TAB_BLOCKED_MESSAGE, useOpenOnTrade } from '../hooks/useTradeLinks'
+import { useOpenOnTrade } from '../hooks/useTradeLinks'
 import { currencyLabel, itemFilterGroupsFor, statGroupTypeLabel } from '../lib/tradeOptions'
 import {
   dialogCls,
@@ -22,7 +21,6 @@ import {
 } from '../styles'
 import { FilterRow } from './FilterRow'
 import { ItemFilterGroup } from './ItemFilterGroup'
-import { LeagueField } from './LeagueField'
 import { NumberInput } from './NumberInput'
 
 interface OpenOnTradeDialogProps {
@@ -82,12 +80,11 @@ function OpenStatGroup({ group, onChange }: OpenStatGroupProps) {
  */
 export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const { league, setLeague, leagues, isLoading } = useLeague()
   // Copies of the template's numbers; a change makes new objects, so the template itself never changes.
   const [statGroups, setStatGroups] = useState(template.stat_groups)
   const [itemFilters, setItemFilters] = useState(template.item_filters)
   const [maxPrice, setMaxPrice] = useState(template.max_price)
-  const { openOnTrade, isTabBlocked, error, isPending } = useOpenOnTrade()
+  const { openOnTrade, league, notice, error, isPending } = useOpenOnTrade()
 
   // showModal() puts the dialog above the page, dims the page and keeps the focus inside the dialog.
   useEffect(() => {
@@ -105,7 +102,7 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
       price_currency: template.price_currency,
       item_filters: itemFilters,
     }
-    openOnTrade(league, search, onClose)
+    openOnTrade(search, onClose)
   }
 
   return (
@@ -113,9 +110,9 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
       <form className={dialogFormCls} onSubmit={handleSubmit}>
         <h3 className={dialogTitleCls}>Open "{template.name}" on the trade site</h3>
         <p className={hintTextCls}>
-          Changes here are for this search only; the template stays as it is.
+          In {league || 'the league picked at the top'}. Changes here are for this search only; the
+          template stays as it is.
         </p>
-        <LeagueField league={league} leagues={leagues} isLoading={isLoading} onChange={setLeague} />
         {statGroups.length > 0 && <h4 className={sectionTitleCls}>Stat filters</h4>}
         {/* Groups have no id; the position is their key. */}
         {statGroups.map((group, index) => (
@@ -141,14 +138,10 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
           </span>
           <NumberInput label="Max price" value={maxPrice} onChange={setMaxPrice} />
         </div>
-        {isTabBlocked && <p className={statusErrorTextCls}>{TAB_BLOCKED_MESSAGE}</p>}
+        {notice && <p className={statusErrorTextCls}>{notice}</p>}
         {error && <p className={statusErrorTextCls}>{error.message}</p>}
         <div className={formActionsCls}>
-          <button
-            className={submitButtonCls}
-            type="submit"
-            disabled={league.trim() === '' || isPending}
-          >
+          <button className={submitButtonCls} type="submit" disabled={isPending}>
             Open on trade site
           </button>
           <button className={secondaryButtonCls} type="button" onClick={onClose}>

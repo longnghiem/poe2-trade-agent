@@ -11,8 +11,7 @@ import {
   useTemplates,
   useUpdateTemplate,
 } from '../hooks/useTemplates'
-import { useLeague } from '../hooks/useLeagues'
-import { TAB_BLOCKED_MESSAGE, useOpenOnTrade } from '../hooks/useTradeLinks'
+import { useOpenOnTrade } from '../hooks/useTradeLinks'
 import { createLogger } from '../lib/logger'
 import {
   adjustIconCls,
@@ -23,6 +22,8 @@ import {
   deleteIconCls,
   duplicateIconCls,
   editIconCls,
+  folderCountCls,
+  folderSectionCls,
   folderTitleCls,
   folderToggleCls,
   iconButtonCls,
@@ -89,15 +90,7 @@ export function MyTemplatesPage() {
   }
   // The template whose Open dialog is shown, or null.
   const [openedTemplate, setOpenedTemplate] = useState<Template | null>(null)
-  const { league } = useLeague()
-  const { openOnTrade, isTabBlocked, error: openError } = useOpenOnTrade()
-
-  // A click on a card opens the trade site at once. Without a league yet (no list, nothing typed
-  // before), the dialog opens instead, to type one.
-  const handleOpen = (template: Template) => {
-    if (league.trim() === '') setOpenedTemplate(template)
-    else openOnTrade(league, template)
-  }
+  const { openOnTrade, notice, error: openError } = useOpenOnTrade()
 
   // The copy stays in the same folder; it starts private and not starred.
   const handleDuplicate = (template: Template) => {
@@ -184,7 +177,7 @@ export function MyTemplatesPage() {
     <>
       {header}
       {actionError && <p className={statusErrorTextCls}>{actionError.message}</p>}
-      {isTabBlocked && <p className={statusErrorTextCls}>{TAB_BLOCKED_MESSAGE}</p>}
+      {notice && <p className={statusErrorTextCls}>{notice}</p>}
       {allTags.length > 0 && (
         <div className={chipListCls}>
           {allTags.map((tag) => (
@@ -205,7 +198,7 @@ export function MyTemplatesPage() {
         [FAVORITES, shownTemplates.filter((template) => template.is_favorite)] as const,
         ...groupByFolder(shownTemplates),
       ].map(([folder, folderTemplates]) => (
-        <section key={folder}>
+        <section key={folder} className={folderSectionCls}>
           <h3 className={folderTitleCls}>
             <button
               type="button"
@@ -215,6 +208,9 @@ export function MyTemplatesPage() {
             >
               <span aria-hidden="true">{closedFolders.has(folder) ? '▸' : '▾'}</span>
               {folder}
+              <span className={folderCountCls} aria-label={`${folderTemplates.length} templates`}>
+                {folderTemplates.length}
+              </span>
             </button>
           </h3>
           {!closedFolders.has(folder) && (
@@ -229,7 +225,7 @@ export function MyTemplatesPage() {
                   <TemplateCard
                     key={template.id}
                     template={template}
-                    onOpen={() => handleOpen(template)}
+                    onOpen={() => openOnTrade(template)}
                     onToggleFavorite={() => handleToggleFavorite(template)}
                     actions={
                       <>

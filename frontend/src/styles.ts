@@ -3,6 +3,11 @@ export const pageCls = 'flex min-h-screen flex-col bg-zinc-900 text-zinc-100'
 export const headerCls = 'border-b border-zinc-800'
 export const headerInnerCls = 'mx-auto flex max-w-5xl items-center gap-6 px-4 py-3'
 export const headerTitleCls = 'text-lg font-semibold'
+// The league picker next to the username; smaller than the form fields.
+export const headerSelectCls =
+  'w-48 rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none'
+export const headerInputCls =
+  'w-48 rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-amber-200 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none'
 export const mainCls = 'mx-auto w-full max-w-5xl flex-1 px-4 py-6'
 
 // Header nav
@@ -95,9 +100,13 @@ export const statGroupTitleCls =
   'flex h-9 min-w-0 flex-1 items-center border-b border-zinc-500 px-2 font-semibold'
 
 // Template cards
-export const folderTitleCls = 'mt-6 mb-2 text-lg font-semibold text-zinc-300'
+// Each folder starts with a line above it, so the folders stand apart.
+export const folderSectionCls = 'mt-6 border-t border-zinc-700 pt-3'
+export const folderTitleCls = 'mb-2 text-lg font-semibold text-zinc-300'
 // The folder name as a button that shows or hides the folder's templates.
 export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-zinc-100'
+// How many templates the folder has, after its name.
+export const folderCountCls = 'rounded-full bg-zinc-700 px-2 text-xs font-normal text-zinc-300'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
 export const cardCls = 'flex flex-col gap-2 rounded border border-zinc-800 bg-zinc-800/50 p-4'
 // A card that opens its template on the trade site when clicked; the ripple stays inside it.
