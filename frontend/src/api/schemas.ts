@@ -1,17 +1,20 @@
 import { z } from 'zod'
 
+/** A user as the API returns it; matches `UserPublic` in backend/app/models/user.py. */
 export const userSchema = z.object({
   id: z.string(),
   username: z.string(),
 })
 export type User = z.infer<typeof userSchema>
 
+/** The login answer; matches `Token` in backend/app/models/user.py. */
 export const tokenSchema = z.object({
   access_token: z.string(),
   token_type: z.string(),
 })
 export type Token = z.infer<typeof tokenSchema>
 
+/** A trade stat from `GET /mods`; matches `ModPublic` in backend/app/models/mod.py. `source` is the part of `id` before the dot, e.g. `explicit`. */
 export const modSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -19,6 +22,7 @@ export const modSchema = z.object({
 })
 export type Mod = z.infer<typeof modSchema>
 
+/** One mod condition; matches `ModFilter` in backend/app/models/trade.py. */
 export const modFilterSchema = z.object({
   stat_id: z.string(),
   label: z.string(),
@@ -28,6 +32,7 @@ export const modFilterSchema = z.object({
 })
 export type ModFilter = z.infer<typeof modFilterSchema>
 
+/** A group of mod conditions; matches `StatGroup` in backend/app/models/trade.py, and `type` matches its `StatGroupType`. */
 export const statGroupSchema = z.object({
   type: z.enum(['and', 'count', 'weight']),
   min: z.number().nullable(),
@@ -36,6 +41,7 @@ export const statGroupSchema = z.object({
 })
 export type StatGroup = z.infer<typeof statGroupSchema>
 
+/** A trade search without the league; matches `TradeSearch` in backend/app/models/trade.py, and `status_option` matches its `StatusOption`. */
 export const tradeSearchSchema = z.object({
   category: z.string().nullable(),
   stat_groups: z.array(statGroupSchema),
@@ -45,6 +51,7 @@ export const tradeSearchSchema = z.object({
 })
 export type TradeSearch = z.infer<typeof tradeSearchSchema>
 
+/** A saved template; matches `TemplatePublic` in backend/app/models/template.py. */
 export const templateSchema = tradeSearchSchema.extend({
   id: z.string(),
   owner_id: z.string(),
@@ -57,6 +64,7 @@ export const templateSchema = tradeSearchSchema.extend({
 })
 export type Template = z.infer<typeof templateSchema>
 
+/** A public template in the library; matches `LibraryTemplatePublic` in backend/app/models/template.py. */
 export const libraryTemplateSchema = templateSchema.extend({
   owner_username: z.string(),
   vote_count: z.number(),
@@ -64,15 +72,18 @@ export const libraryTemplateSchema = templateSchema.extend({
 })
 export type LibraryTemplate = z.infer<typeof libraryTemplateSchema>
 
+/** A link to the trade site; matches `TradeLinkResponse` in backend/app/models/trade.py. */
 export const tradeLinkSchema = z.object({
   url: z.string(),
 })
 export type TradeLink = z.infer<typeof tradeLinkSchema>
 
+/** A pasted trade-site link, read back; matches `ParsedTradeUrl` in backend/app/models/trade.py. */
 export const parsedTradeUrlSchema = z.object({
   league: z.string(),
   search: tradeSearchSchema,
 })
 export type ParsedTradeUrl = z.infer<typeof parsedTradeUrlSchema>
 
+/** The league names from `GET /leagues` (`read_leagues` in backend/app/api/routes/leagues.py). */
 export const leaguesSchema = z.array(z.string())

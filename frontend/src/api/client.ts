@@ -3,6 +3,7 @@ import { createLogger } from '../lib/logger'
 
 const logger = createLogger('api')
 
+/** Must match the prefix of `api_router` in backend/app/main.py. */
 const API_PREFIX = '/api/v1'
 
 /** Key under which the login token is kept in localStorage. */

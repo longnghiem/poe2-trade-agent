@@ -15,6 +15,7 @@ import {
   textLinkCls,
 } from '../styles'
 
+/** Must match the `password` minimum in `UserRegister` (backend/app/models/user.py). */
 const MIN_PASSWORD_LENGTH = 6
 
 export function RegisterPage() {
