@@ -3,6 +3,7 @@ import { footerCls, footerLinkCls } from '../styles'
 export function Footer() {
   return (
     <footer className={footerCls}>
+      <p>Made by Long Nghiem.</p>
       <p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
       <p>
         Mod data:{' '}

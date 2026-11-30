@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import type { Template } from '../api/schemas'
-import { CopyIcon, PencilIcon, PublishIcon, SlidersIcon, TrashIcon } from '../components/icons'
+import {
+  CopyIcon,
+  OpenAllIcon,
+  PencilIcon,
+  PublishIcon,
+  SlidersIcon,
+  TrashIcon,
+} from '../components/icons'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
 import {
@@ -126,7 +133,7 @@ export function MyTemplatesPage() {
   }
   // The template whose Open dialog is shown, or null.
   const [openedTemplate, setOpenedTemplate] = useState<Template | null>(null)
-  const { openOnTrade, notice, error: openError } = useOpenOnTrade()
+  const { openOnTrade, openAllOnTrade, notice, error: openError } = useOpenOnTrade()
 
   // The copy stays in the same folder; it starts private and not starred.
   const handleDuplicate = (template: Template) => {
@@ -280,6 +287,17 @@ export function MyTemplatesPage() {
                 onClick={() => startRename(folder)}
               >
                 <PencilIcon />
+              </button>
+            )}
+            {folderTemplates.length > 0 && renamingFolder !== folder && (
+              <button
+                type="button"
+                className={folderRenameButtonCls}
+                aria-label={`Open all templates in ${folder}`}
+                title="Open all templates in this folder on the trade site"
+                onClick={() => openAllOnTrade(folderTemplates)}
+              >
+                <OpenAllIcon />
               </button>
             )}
           </h3>
