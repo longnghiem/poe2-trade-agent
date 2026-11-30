@@ -71,6 +71,10 @@ def test_read_trade_url_reads_our_own_link() -> None:
         item_filters={
             "equipment_filters": {"es": FilterValue(min=50)},
             "req_filters": {"lvl": FilterValue(max=30), "str": FilterValue(max=0)},
+            "map_filters": {
+                "map_tier": FilterValue(min=15),
+                "map_iir": FilterValue(min=30),
+            },
         },
     )
 

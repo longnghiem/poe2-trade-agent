@@ -13,6 +13,18 @@ ITEM_FILTERS = {
     # Armour, evasion and energy shield; critical chance, physical, total and elemental DPS.
     "equipment_filters": {"ar", "ev", "es", "crit", "pdps", "dps", "edps"},
     "req_filters": {"lvl", "str", "dex", "int"},
+    # Waystones: tier, monster effectiveness, drop chance, experience, pack size,
+    # item rarity (IIR), revives and gold.
+    "map_filters": {
+        "map_tier",
+        "map_magic_monsters",
+        "map_bonus",
+        "map_experience",
+        "map_packsize",
+        "map_iir",
+        "map_revives",
+        "map_gold",
+    },
 }
 
 

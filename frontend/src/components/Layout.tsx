@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import {
   headerCls,
   headerInnerCls,
   headerTitleCls,
+  headerTitleLinkCls,
   mainCls,
   mutedTextCls,
   navCls,
@@ -28,7 +29,11 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className={pageCls}>
       <header className={headerCls}>
         <div className={headerInnerCls}>
-          <h1 className={headerTitleCls}>PoE2 Trade Agent</h1>
+          <h1 className={headerTitleCls}>
+            <Link className={headerTitleLinkCls} to="/">
+              PoE2 Trade Agent
+            </Link>
+          </h1>
           {isLoggedIn && (
             <>
               <nav className={navCls}>

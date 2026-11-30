@@ -3,6 +3,8 @@ export const pageCls = 'flex min-h-screen flex-col bg-zinc-900 text-zinc-100'
 export const headerCls = 'border-b border-zinc-800'
 export const headerInnerCls = 'mx-auto flex max-w-5xl items-center gap-6 px-4 py-3'
 export const headerTitleCls = 'text-lg font-semibold'
+// The app name links to the landing page (My templates, or the login page when logged out).
+export const headerTitleLinkCls = 'hover:text-amber-300'
 // The league picker next to the username; smaller than the form fields.
 export const headerSelectCls =
   'w-48 rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none'

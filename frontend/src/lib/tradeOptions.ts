@@ -130,6 +130,8 @@ export interface ItemFilterOption {
   label: string
   /** Shown only for the item categories that start with this, e.g. `armour.`; without it, always shown. */
   categoryPrefix?: string
+  /** Hidden for the item categories that start with this, e.g. `map.waystone` for the requirements. */
+  hiddenForCategoryPrefix?: string
 }
 
 /** A group of item filters, as the trade site groups and names them. */
@@ -139,6 +141,9 @@ export interface ItemFilterGroupOption {
   title: string
   filters: ItemFilterOption[]
 }
+
+/** The Waystone category: it has its own filters, and no requirements. */
+const WAYSTONE = 'map.waystone'
 
 /**
  * The item filters the editor offers, with the ids and names of the trade site's filter list (`api/trade2/data/filters`).
@@ -162,10 +167,25 @@ export const ITEM_FILTER_GROUPS: ItemFilterGroupOption[] = [
     id: 'req_filters',
     title: 'Requirements',
     filters: [
-      { id: 'lvl', label: 'Level' },
-      { id: 'str', label: 'Strength' },
-      { id: 'dex', label: 'Dexterity' },
-      { id: 'int', label: 'Intelligence' },
+      { id: 'lvl', label: 'Level', hiddenForCategoryPrefix: WAYSTONE },
+      { id: 'str', label: 'Strength', hiddenForCategoryPrefix: WAYSTONE },
+      { id: 'dex', label: 'Dexterity', hiddenForCategoryPrefix: WAYSTONE },
+      { id: 'int', label: 'Intelligence', hiddenForCategoryPrefix: WAYSTONE },
+    ],
+  },
+  {
+    // The trade site calls this group "Endgame Filters".
+    id: 'map_filters',
+    title: 'Waystone filters',
+    filters: [
+      { id: 'map_tier', label: 'Waystone Tier', categoryPrefix: WAYSTONE },
+      { id: 'map_magic_monsters', label: 'Monster Effectiveness', categoryPrefix: WAYSTONE },
+      { id: 'map_bonus', label: 'Waystone Drop Chance', categoryPrefix: WAYSTONE },
+      { id: 'map_experience', label: 'Waystone Experience', categoryPrefix: WAYSTONE },
+      { id: 'map_packsize', label: 'Waystone Packsize', categoryPrefix: WAYSTONE },
+      { id: 'map_iir', label: 'Waystone IIR', categoryPrefix: WAYSTONE },
+      { id: 'map_revives', label: 'Waystone Revives', categoryPrefix: WAYSTONE },
+      { id: 'map_gold', label: 'Waystone Gold', categoryPrefix: WAYSTONE },
     ],
   },
 ]
@@ -178,7 +198,9 @@ export function itemFilterGroupsFor(category: string): ItemFilterGroupOption[] {
   return ITEM_FILTER_GROUPS.map((group) => ({
     ...group,
     filters: group.filters.filter(
-      (filter) => !filter.categoryPrefix || category.startsWith(filter.categoryPrefix),
+      (filter) =>
+        (!filter.categoryPrefix || category.startsWith(filter.categoryPrefix)) &&
+        !(filter.hiddenForCategoryPrefix && category.startsWith(filter.hiddenForCategoryPrefix)),
     ),
   })).filter((group) => group.filters.length > 0)
 }
