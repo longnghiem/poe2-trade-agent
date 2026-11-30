@@ -23,7 +23,10 @@ export const textLinkCls = 'text-amber-400 underline hover:text-amber-300'
 // Forms and buttons
 export const formCls = 'flex max-w-sm flex-col gap-4'
 export const labelCls = 'flex flex-col gap-1 text-sm'
+// Text the user typed is amber, to tell it apart from the app's own text; placeholders stay grey.
 export const inputCls =
+  'rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-base text-amber-200 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none'
+export const selectCls =
   'rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-base text-zinc-100 focus:border-amber-400 focus:outline-none'
 export const statusErrorTextCls = 'text-sm text-red-400'
 export const submitButtonCls =
@@ -32,11 +35,50 @@ export const secondaryButtonCls =
   'rounded border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800'
 
 // Template form
-export const templateFormCls = 'flex max-w-lg flex-col gap-4'
+export const templateFormCls = 'flex flex-col gap-6'
+// Two columns on wider screens: the template's fields on the left, its stat filters on the right.
+export const templateColumnsCls = 'grid gap-8 md:grid-cols-[18rem_1fr]'
+export const templateFieldsCls = 'flex flex-col gap-4'
+// Below both columns, after a line: the public checkbox and the save and cancel buttons.
+export const templateFooterCls = 'flex flex-col gap-4 border-t border-zinc-700 pt-6'
 export const formRowCls = 'grid grid-cols-2 gap-4'
 export const checkboxLabelCls = 'flex items-center gap-2 text-sm'
 export const hintTextCls = 'text-xs text-zinc-400'
 export const formActionsCls = 'flex items-center gap-2'
+
+// Stat groups and mod filters, laid out like the trade site: fixed-width cells line up in columns
+// min-w-0: a fieldset is at least as wide as its content, which would push its grid column wider.
+export const statGroupListCls = 'flex min-w-0 flex-col gap-4'
+export const sectionTitleCls = 'mb-1 text-sm font-semibold'
+export const statGroupCls = 'flex flex-col gap-1 [font-variant-caps:small-caps]'
+export const statGroupHeaderCls = 'flex items-center gap-1'
+export const statGroupTypeCls =
+  'h-9 min-w-0 flex-1 border-b border-zinc-500 bg-zinc-900 px-2 font-semibold text-zinc-100 focus:border-amber-400 focus:outline-none'
+export const numberInputCls =
+  'h-9 w-20 shrink-0 bg-zinc-700/60 px-2 text-center text-sm text-amber-200 placeholder:text-zinc-400 focus:outline focus:outline-amber-400'
+export const cellSpacerCls = 'w-20 shrink-0'
+export const filterListCls = 'flex flex-col gap-1'
+export const filterRowCls = 'flex items-center gap-1 text-sm'
+export const filterLabelCls =
+  'flex h-9 min-w-0 flex-1 items-center gap-2 border-l-2 border-zinc-600 bg-zinc-800 px-3'
+export const filterSourceCls = 'ml-auto text-xs text-zinc-400'
+export const removeButtonCls =
+  'flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-300 hover:bg-zinc-700 hover:text-red-400'
+// Leaves room for the remove button column, so the bar ends under the max column.
+export const modPickerCls = 'relative mr-9'
+export const addStatFilterCls =
+  'h-9 w-full bg-zinc-800 px-3 text-center text-sm text-amber-200 placeholder:text-zinc-300 focus:outline focus:outline-amber-400'
+// Floats over what's below the picker, like on the trade site, so opening it doesn't push the page down.
+export const modDropdownCls =
+  'absolute inset-x-0 top-full z-10 rounded border border-zinc-700 bg-zinc-900 shadow-lg shadow-black/50'
+export const modDropdownMessageCls = 'px-3 py-2 text-sm'
+export const modResultListCls = 'max-h-64 overflow-y-auto'
+export const modSourceHeadingCls =
+  'bg-zinc-800 px-3 py-1 text-xs font-semibold tracking-wide text-zinc-400 uppercase'
+export const modResultButtonCls =
+  'w-full px-3 py-1 text-left text-sm disabled:cursor-default disabled:text-zinc-500'
+// The result that the arrow keys or the mouse are on; Enter adds it.
+export const modResultActiveCls = 'bg-zinc-700'
 
 // Template cards
 export const folderTitleCls = 'mt-6 mb-2 text-lg font-semibold text-zinc-300'

@@ -1,4 +1,4 @@
-import type { TradeSearch } from '../api/schemas'
+import type { StatGroup, TradeSearch } from '../api/schemas'
 
 /** One choice in a dropdown: `value` is what the trade site expects, `label` is what the user sees. */
 export interface Option<T extends string = string> {
@@ -6,7 +6,10 @@ export interface Option<T extends string = string> {
   label: string
 }
 
-/** Item categories of the trade site; the empty value means any item. */
+/**
+ * Item categories of the trade site; the empty value means any item.
+ * The backend keeps any string here (`TradeSearch.category` in backend/app/models/trade.py), so this list is only what the editor offers.
+ */
 export const CATEGORY_OPTIONS: Option[] = [
   { value: '', label: 'Any item' },
   { value: 'armour.helmet', label: 'Helmet' },
@@ -44,14 +47,47 @@ export const CATEGORY_OPTIONS: Option[] = [
   { value: 'map.tablet', label: 'Tablet' },
 ]
 
-/** Which sellers to show on the trade site, as it labels them; only the three this app needs. */
+/** Which sellers to show on the trade site, as it labels them; the values must match `StatusOption` in backend/app/models/trade.py. */
 export const STATUS_OPTIONS: Option<TradeSearch['status_option']>[] = [
   { value: 'available', label: 'Instant Buyout and In Person' },
   { value: 'securable', label: 'Instant Buyout' },
   { value: 'any', label: 'Any' },
 ]
 
-/** The currencies a max price can be in, as on the trade site; the empty value compares prices in Exalted Orb equivalents. */
+/** The kinds of stat group, named as on the trade site; the values must match `StatGroupType` in backend/app/models/trade.py. */
+export const STAT_GROUP_TYPE_OPTIONS: Option<StatGroup['type']>[] = [
+  { value: 'and', label: 'And' },
+  { value: 'count', label: 'Count' },
+  { value: 'weight', label: 'Weighted Sum' },
+]
+
+/**
+ * The trade site's heading for each mod source (`Mod.source` in backend/app/models/mod.py); it calls `rune` "Augment".
+ * The keys are every source the mod import stores. `SOURCES` in backend/app/services/mods.py has all but `crafted`:
+ * the trade site has no crafted group, so those mods are sorted last.
+ */
+const SOURCE_LABELS: Record<string, string> = {
+  pseudo: 'Pseudo',
+  explicit: 'Explicit',
+  implicit: 'Implicit',
+  fractured: 'Fractured',
+  enchant: 'Enchant',
+  rune: 'Augment',
+  desecrated: 'Desecrated',
+  sanctum: 'Sanctum',
+  skill: 'Skill',
+  crafted: 'Crafted',
+}
+
+/** The readable name of a mod source, e.g. "Augment" for `rune`; an unknown source is shown as it is. */
+export function sourceLabel(source: string): string {
+  return SOURCE_LABELS[source] ?? source
+}
+
+/**
+ * The currencies a max price can be in, as on the trade site; the empty value compares prices in Exalted Orb equivalents.
+ * The backend keeps any string here (`TradeSearch.price_currency` in backend/app/models/trade.py), so this list is only what the editor offers.
+ */
 export const CURRENCY_OPTIONS: Option[] = [
   { value: '', label: 'Exalted Orb Equivalent' },
   { value: 'exalted_divine', label: 'Exalted or Divine Orbs' },
