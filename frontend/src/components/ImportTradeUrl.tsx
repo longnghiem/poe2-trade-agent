@@ -2,7 +2,6 @@ import { type KeyboardEvent, useId, useState } from 'react'
 import type { TradeSearch } from '../api/schemas'
 import { useParseTradeUrl } from '../hooks/useTradeLinks'
 import {
-  hintTextCls,
   importBoxCls,
   importRowCls,
   inputCls,
@@ -55,10 +54,6 @@ export function ImportTradeUrl({ onImported }: ImportTradeUrlProps) {
           Import
         </button>
       </div>
-      <p className={hintTextCls}>
-        Replaces the item category, listing status, price, requirements and stat filters. The league
-        in the link isn't used.
-      </p>
       {parseMutation.error && <p className={statusErrorTextCls}>{parseMutation.error.message}</p>}
       {skipped.length > 0 && (
         <p className={warningTextCls}>

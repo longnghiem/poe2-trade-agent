@@ -1,7 +1,7 @@
 import json
 from urllib.parse import parse_qs, urlsplit
 
-from app.models import ModFilter, StatGroup, TradeSearch
+from app.models import FilterValue, ModFilter, StatGroup, TradeSearch
 from app.services.trade_link import build_trade_request, build_trade_url
 
 BODY_ARMOUR = TradeSearch(
@@ -71,6 +71,28 @@ def test_build_trade_request_full_search() -> None:
             },
         },
         "sort": {"price": "asc"},
+    }
+
+
+def test_build_trade_request_item_filters() -> None:
+    search = TradeSearch(
+        category="armour.boots",
+        item_filters={
+            "type_filters": {"ilvl": FilterValue(min=60)},
+            "req_filters": {
+                "lvl": FilterValue(max=30),
+                "str": FilterValue(max=0),
+                "dex": FilterValue(),
+            },
+        },
+    )
+
+    # The category joins ilvl in type_filters; dex has no value, so it's left out.
+    assert build_trade_request(search)["query"]["filters"] == {
+        "type_filters": {
+            "filters": {"ilvl": {"min": 60}, "category": {"option": "armour.boots"}}
+        },
+        "req_filters": {"filters": {"lvl": {"max": 30}, "str": {"max": 0}}},
     }
 
 

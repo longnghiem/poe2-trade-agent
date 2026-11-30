@@ -37,11 +37,12 @@ export const secondaryButtonCls =
 // Template form
 export const templateFormCls = 'flex flex-col gap-6'
 // Two columns on wider screens: the template's fields on the left, its stat filters on the right.
-export const templateColumnsCls = 'grid gap-8 md:grid-cols-[18rem_1fr]'
+export const templateColumnsCls = 'grid gap-8 md:grid-cols-[20rem_1fr]'
 export const templateFieldsCls = 'flex flex-col gap-4'
 // Below both columns, after a line: the public checkbox and the save and cancel buttons.
 export const templateFooterCls = 'flex flex-col gap-4 border-t border-zinc-700 pt-6'
-export const formRowCls = 'grid grid-cols-2 gap-4'
+// A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
+export const formRowCls = 'grid grid-cols-[5rem_1fr] gap-4'
 export const checkboxLabelCls = 'flex items-center gap-2 text-sm'
 export const hintTextCls = 'text-xs text-zinc-400'
 // The "Import from a trade site link" box above both columns.

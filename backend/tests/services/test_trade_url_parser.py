@@ -1,6 +1,6 @@
 import pytest
 
-from app.models import ModFilter, StatGroup, TradeSearch
+from app.models import FilterValue, ModFilter, StatGroup, TradeSearch
 from app.services.trade_link import build_trade_url
 from app.services.trade_url_parser import (
     query_to_search,
@@ -68,6 +68,10 @@ def test_read_trade_url_reads_our_own_link() -> None:
         status_option="available",
         max_price=50,
         price_currency="exalted",
+        item_filters={
+            "equipment_filters": {"es": FilterValue(min=50)},
+            "req_filters": {"lvl": FilterValue(max=30), "str": FilterValue(max=0)},
+        },
     )
 
     league, query = read_trade_url(build_trade_url("HC Runes of Aldur", search))
@@ -90,6 +94,32 @@ def test_query_to_search_skips_what_a_template_cannot_store() -> None:
     assert query_to_search(query) == TradeSearch(
         stat_groups=[StatGroup(mod_filters=[ModFilter(stat_id="a", label="a")])]
     )
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_query_to_search_reads_item_filters(disabled: bool) -> None:
+    query = {
+        "filters": {
+            "equipment_filters": {
+                "filters": {
+                    "ar": {"min": 100},
+                    "pdps": {"min": 300},
+                    "block": {"min": 20},
+                }
+            },
+            "req_filters": {
+                "disabled": disabled,
+                "filters": {"lvl": {"max": 30}, "dex": {"min": 10, "max": 50}},
+            },
+        }
+    }
+
+    requirements = {"lvl": FilterValue(max=30), "dex": FilterValue(min=10, max=50)}
+    assert query_to_search(query).item_filters == {
+        "equipment_filters": {"ar": FilterValue(min=100), "pdps": FilterValue(min=300)}
+    } | ({} if disabled else {"req_filters": requirements})
+    # Block isn't in ITEM_FILTERS.
+    assert skipped_parts(query) == ["block"]
 
 
 def test_skipped_parts_names_what_a_template_cannot_store() -> None:

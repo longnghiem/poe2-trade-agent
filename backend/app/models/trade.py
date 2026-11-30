@@ -7,6 +7,14 @@ from sqlmodel import Field, SQLModel
 StatusOption = Literal["available", "securable", "any"]
 StatGroupType = Literal["and", "count", "weight"]
 
+# The trade site's item filters that a template can hold, by filter group, e.g. the
+# required level is "lvl" in "req_filters". The frontend's ITEM_FILTER_GROUPS shows the same.
+ITEM_FILTERS = {
+    # Armour, evasion and energy shield; critical chance, physical, total and elemental DPS.
+    "equipment_filters": {"ar", "ev", "es", "crit", "pdps", "dps", "edps"},
+    "req_filters": {"lvl", "str", "dex", "int"},
+}
+
 
 class ModFilter(SQLModel):
     """One mod condition, e.g. explicit.stat_3299347043 (# to maximum Life), at least 200."""
@@ -32,6 +40,13 @@ class StatGroup(SQLModel):
     mod_filters: list[ModFilter] = Field(default_factory=list)
 
 
+class FilterValue(SQLModel):
+    """The value of one item filter, e.g. a required level of at most 30."""
+
+    min: float | None = None
+    max: float | None = None
+
+
 class TradeSearch(SQLModel):
     """Everything needed to build a trade-site search, except the league."""
 
@@ -40,6 +55,8 @@ class TradeSearch(SQLModel):
     status_option: StatusOption = "securable"
     max_price: float | None = None
     price_currency: str | None = Field(default=None, max_length=30)
+    # By filter group and filter, as in ITEM_FILTERS: {"req_filters": {"lvl": {"max": 30}}}.
+    item_filters: dict[str, dict[str, FilterValue]] = Field(default_factory=dict)
 
 
 class TradeLinkRequest(SQLModel):

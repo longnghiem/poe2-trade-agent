@@ -25,6 +25,7 @@ class Template(SQLModel, table=True):
     status_option: str = Field(default="securable", max_length=20)
     max_price: float | None = None
     price_currency: str | None = Field(default=None, max_length=30)
+    item_filters: dict[str, Any] = Field(default_factory=dict, sa_type=JSONB)
     is_public: bool = False
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)

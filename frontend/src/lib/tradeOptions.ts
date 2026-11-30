@@ -117,3 +117,63 @@ export function categoryLabel(category: string | null): string {
 export function currencyLabel(currency: string | null): string {
   return optionLabel(CURRENCY_OPTIONS, currency)
 }
+
+/** One of the trade site's item filters with a min and a max, e.g. the required level. */
+export interface ItemFilterOption {
+  /** The trade site's id for the filter, e.g. `lvl`. */
+  id: string
+  label: string
+  /** Shown only for the item categories that start with this, e.g. `armour.`; without it, always shown. */
+  categoryPrefix?: string
+}
+
+/** A group of item filters, as the trade site groups and names them. */
+export interface ItemFilterGroupOption {
+  /** The trade site's id for the group, e.g. `req_filters`. */
+  id: string
+  title: string
+  filters: ItemFilterOption[]
+}
+
+/**
+ * The item filters the editor offers, with the ids and names of the trade site's filter list (`api/trade2/data/filters`).
+ * A pasted link keeps only the filters in `ITEM_FILTERS` (backend/app/models/trade.py), so both lists must match.
+ */
+export const ITEM_FILTER_GROUPS: ItemFilterGroupOption[] = [
+  {
+    id: 'equipment_filters',
+    title: 'Equipment filters',
+    filters: [
+      { id: 'ar', label: 'Armour', categoryPrefix: 'armour.' },
+      { id: 'ev', label: 'Evasion', categoryPrefix: 'armour.' },
+      { id: 'es', label: 'Energy Shield', categoryPrefix: 'armour.' },
+      { id: 'crit', label: 'Critical Chance', categoryPrefix: 'weapon.' },
+      { id: 'pdps', label: 'Physical DPS', categoryPrefix: 'weapon.' },
+      { id: 'dps', label: 'Damage per Second', categoryPrefix: 'weapon.' },
+      { id: 'edps', label: 'Elemental DPS', categoryPrefix: 'weapon.' },
+    ],
+  },
+  {
+    id: 'req_filters',
+    title: 'Requirements',
+    filters: [
+      { id: 'lvl', label: 'Level' },
+      { id: 'str', label: 'Strength' },
+      { id: 'dex', label: 'Dexterity' },
+      { id: 'int', label: 'Intelligence' },
+    ],
+  },
+]
+
+/**
+ * The item filters the form shows for an item category (`''` is any item), by group; a group without
+ * any, e.g. Equipment filters on a ring, is left out.
+ */
+export function itemFilterGroupsFor(category: string): ItemFilterGroupOption[] {
+  return ITEM_FILTER_GROUPS.map((group) => ({
+    ...group,
+    filters: group.filters.filter(
+      (filter) => !filter.categoryPrefix || category.startsWith(filter.categoryPrefix),
+    ),
+  })).filter((group) => group.filters.length > 0)
+}

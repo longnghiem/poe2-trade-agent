@@ -14,6 +14,7 @@ const EMPTY_TEMPLATE: TemplateIn = {
   status_option: 'securable',
   max_price: null,
   price_currency: null,
+  item_filters: {},
   is_public: false,
 }
 
