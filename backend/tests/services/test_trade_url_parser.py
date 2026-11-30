@@ -1,8 +1,12 @@
 import pytest
 
-from app.models import ModFilter, StatGroup, TradeSearch
+from app.models import FilterValue, ModFilter, StatGroup, TradeSearch
 from app.services.trade_link import build_trade_url
-from app.services.trade_url_parser import query_to_search, read_trade_url
+from app.services.trade_url_parser import (
+    query_to_search,
+    read_trade_url,
+    skipped_parts,
+)
 
 # Copied from the trade site: life at least 200, and 2 of 3 resistances at least 30.
 SITE_LINK = (
@@ -47,6 +51,7 @@ def test_read_trade_url_site_link() -> None:
         status_option="any",
         max_price=5,
     )
+    assert skipped_parts(query) == []
 
 
 def test_read_trade_url_reads_our_own_link() -> None:
@@ -63,12 +68,17 @@ def test_read_trade_url_reads_our_own_link() -> None:
         status_option="available",
         max_price=50,
         price_currency="exalted",
+        item_filters={
+            "equipment_filters": {"es": FilterValue(min=50)},
+            "req_filters": {"lvl": FilterValue(max=30), "str": FilterValue(max=0)},
+        },
     )
 
     league, query = read_trade_url(build_trade_url("HC Runes of Aldur", search))
 
     assert league == "HC Runes of Aldur"
     assert query_to_search(query) == search
+    assert skipped_parts(query) == []
 
 
 def test_query_to_search_skips_what_a_template_cannot_store() -> None:
@@ -84,6 +94,63 @@ def test_query_to_search_skips_what_a_template_cannot_store() -> None:
     assert query_to_search(query) == TradeSearch(
         stat_groups=[StatGroup(mod_filters=[ModFilter(stat_id="a", label="a")])]
     )
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_query_to_search_reads_item_filters(disabled: bool) -> None:
+    query = {
+        "filters": {
+            "equipment_filters": {
+                "filters": {
+                    "ar": {"min": 100},
+                    "pdps": {"min": 300},
+                    "block": {"min": 20},
+                }
+            },
+            "req_filters": {
+                "disabled": disabled,
+                "filters": {"lvl": {"max": 30}, "dex": {"min": 10, "max": 50}},
+            },
+        }
+    }
+
+    requirements = {"lvl": FilterValue(max=30), "dex": FilterValue(min=10, max=50)}
+    assert query_to_search(query).item_filters == {
+        "equipment_filters": {"ar": FilterValue(min=100), "pdps": FilterValue(min=300)}
+    } | ({} if disabled else {"req_filters": requirements})
+    # Block isn't in ITEM_FILTERS.
+    assert skipped_parts(query) == ["block"]
+
+
+def test_skipped_parts_names_what_a_template_cannot_store() -> None:
+    query = {
+        "status": {"option": "online"},
+        "name": "Headhunter",
+        "stats": [
+            {"type": "and", "filters": [{"id": "a", "disabled": True}]},
+            {"type": "not", "filters": [{"id": "b"}]},
+            {"type": "not", "filters": [{"id": "c"}]},
+            {"type": "if", "disabled": True, "filters": [{"id": "d"}]},
+        ],
+        "filters": {
+            "type_filters": {
+                "filters": {
+                    "category": {"option": "accessory.belt"},
+                    "rarity": {"option": "unique"},
+                }
+            },
+            "misc_filters": {"disabled": True, "filters": {"ilvl": {"min": 80}}},
+            "trade_filters": {"filters": {"price": {"min": 1, "max": 5}}},
+        },
+    }
+
+    assert skipped_parts(query) == [
+        "the item name or type",
+        'a "not" stat group',
+        "rarity",
+        "the minimum price",
+        'the seller status "online"',
+    ]
 
 
 @pytest.mark.parametrize(

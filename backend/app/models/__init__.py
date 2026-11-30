@@ -9,6 +9,8 @@ from app.models.template import (
     TemplatePublic,
 )
 from app.models.trade import (
+    ITEM_FILTERS,
+    FilterValue,
     ModFilter,
     ParsedTradeUrl,
     ParseTradeUrlRequest,
@@ -29,6 +31,8 @@ __all__ = [
     "Token",
     "Mod",
     "ModPublic",
+    "ITEM_FILTERS",
+    "FilterValue",
     "ModFilter",
     "StatGroup",
     "StatGroupType",

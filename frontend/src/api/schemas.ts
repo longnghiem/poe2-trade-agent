@@ -41,6 +41,13 @@ export const statGroupSchema = z.object({
 })
 export type StatGroup = z.infer<typeof statGroupSchema>
 
+/** The value of one item filter, e.g. a required level of at most 30; matches `FilterValue` in backend/app/models/trade.py. */
+export const filterValueSchema = z.object({
+  min: z.number().nullable(),
+  max: z.number().nullable(),
+})
+export type FilterValue = z.infer<typeof filterValueSchema>
+
 /** A trade search without the league; matches `TradeSearch` in backend/app/models/trade.py, and `status_option` matches its `StatusOption`. */
 export const tradeSearchSchema = z.object({
   category: z.string().nullable(),
@@ -48,6 +55,8 @@ export const tradeSearchSchema = z.object({
   status_option: z.enum(['available', 'securable', 'any']),
   max_price: z.number().nullable(),
   price_currency: z.string().nullable(),
+  // By filter group and filter, e.g. `{ req_filters: { lvl: { min: null, max: 30 } } }`.
+  item_filters: z.record(z.string(), z.record(z.string(), filterValueSchema)),
 })
 export type TradeSearch = z.infer<typeof tradeSearchSchema>
 
@@ -82,6 +91,7 @@ export type TradeLink = z.infer<typeof tradeLinkSchema>
 export const parsedTradeUrlSchema = z.object({
   league: z.string(),
   search: tradeSearchSchema,
+  skipped: z.array(z.string()),
 })
 export type ParsedTradeUrl = z.infer<typeof parsedTradeUrlSchema>
 

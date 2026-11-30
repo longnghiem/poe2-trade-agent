@@ -31,6 +31,7 @@ BODY_ARMOUR = {
     "status_option": "available",
     "max_price": 5.0,
     "price_currency": "divine",
+    "item_filters": {"req_filters": {"lvl": {"min": None, "max": 30.0}}},
     "is_public": False,
 }
 

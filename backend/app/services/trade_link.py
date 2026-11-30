@@ -35,16 +35,29 @@ def _stat_group(group: StatGroup) -> dict[str, Any]:
 
 
 def _item_filters(search: TradeSearch) -> dict[str, Any]:
-    """The category and price filters; a filter without a value is left out."""
+    """The item filters, category and price, each in its filter group."""
     filters: dict[str, Any] = {}
+    for group_name, group in search.item_filters.items():
+        for filter_name, value in group.items():
+            _add_filter(
+                filters, group_name, filter_name, value.model_dump(exclude_none=True)
+            )
     if search.category:
-        filters["type_filters"] = {"filters": {"category": {"option": search.category}}}
+        _add_filter(filters, "type_filters", "category", {"option": search.category})
     if search.max_price is not None:
         price: dict[str, Any] = {"max": search.max_price}
         if search.price_currency:
             price["option"] = search.price_currency
-        filters["trade_filters"] = {"filters": {"price": price}}
+        _add_filter(filters, "trade_filters", "price", price)
     return filters
+
+
+def _add_filter(
+    filters: dict[str, Any], group_name: str, filter_name: str, value: dict[str, Any]
+) -> None:
+    """Put one filter into its group; a filter without a value is left out."""
+    if value:
+        filters.setdefault(group_name, {"filters": {}})["filters"][filter_name] = value
 
 
 def build_trade_url(league: str, search: TradeSearch) -> str:

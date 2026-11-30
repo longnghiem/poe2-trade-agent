@@ -12,6 +12,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from sqlmodel import Session, col, select
 
 from app.models import (
+    ITEM_FILTERS,
+    FilterValue,
     Mod,
     ModFilter,
     ParsedTradeUrl,
@@ -23,13 +25,20 @@ from app.models import (
 
 logger = logging.getLogger(__name__)
 
+# The trade site's item filters that a template stores, as (filter group, filter).
+STORED_FILTERS = {("type_filters", "category"), ("trade_filters", "price")} | {
+    (group_name, filter_name)
+    for group_name, filter_names in ITEM_FILTERS.items()
+    for filter_name in filter_names
+}
+
 
 def parse_trade_url(url: str, session: Session) -> ParsedTradeUrl:
     """Read a trade2 search link, with mod texts as labels, or raise ValueError."""
     league, query = read_trade_url(url)
     search = query_to_search(query)
     _add_mod_labels(search, session)
-    return ParsedTradeUrl(league=league, search=search)
+    return ParsedTradeUrl(league=league, search=search, skipped=skipped_parts(query))
 
 
 def read_trade_url(url: str) -> tuple[str, dict[str, Any]]:
@@ -82,7 +91,54 @@ def query_to_search(query: dict[str, Any]) -> TradeSearch:
         status_option=option if option in get_args(StatusOption) else "securable",
         max_price=price.get("max"),
         price_currency=price.get("option"),
+        item_filters=_item_filters(filters),
     )
+
+
+def skipped_parts(query: dict[str, Any]) -> list[str]:
+    """Name each part of the query that query_to_search leaves out, in plain words.
+
+    Disabled stat groups, mods and filter groups aren't named: the trade site ignores them too.
+    """
+    skipped: list[str] = []
+    if query.get("name") or query.get("type") or query.get("term"):
+        skipped.append("the item name or type")
+    for group in query.get("stats") or []:
+        group_type = group.get("type")
+        if group_type not in get_args(StatGroupType) and not group.get("disabled"):
+            skipped.append(f'a "{group_type}" stat group')
+    filters: dict[str, Any] = query.get("filters") or {}
+    for group_name, filter_group in filters.items():
+        if filter_group.get("disabled"):
+            continue
+        for filter_name in filter_group.get("filters") or {}:
+            if (group_name, filter_name) not in STORED_FILTERS:
+                skipped.append(filter_name)
+    trade_filters = (filters.get("trade_filters") or {}).get("filters") or {}
+    if (trade_filters.get("price") or {}).get("min") is not None:
+        skipped.append("the minimum price")
+    option = (query.get("status") or {}).get("option")
+    if option is not None and option not in get_args(StatusOption):
+        skipped.append(f'the seller status "{option}"')
+    # Two "not" groups are named once.
+    return list(dict.fromkeys(skipped))
+
+
+def _item_filters(filters: dict[str, Any]) -> dict[str, dict[str, FilterValue]]:
+    """The filters in ITEM_FILTERS that are set, by filter group; disabled groups are left out."""
+    item_filters: dict[str, dict[str, FilterValue]] = {}
+    for group_name, filter_names in ITEM_FILTERS.items():
+        filter_group = filters.get(group_name) or {}
+        if filter_group.get("disabled"):
+            continue
+        values = {
+            filter_name: FilterValue(min=value.get("min"), max=value.get("max"))
+            for filter_name, value in (filter_group.get("filters") or {}).items()
+            if filter_name in filter_names
+        }
+        if values:
+            item_filters[group_name] = values
+    return item_filters
 
 
 def _stat_group(group: dict[str, Any]) -> StatGroup:

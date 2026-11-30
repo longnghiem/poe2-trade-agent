@@ -1,3 +1,6 @@
+import json
+from urllib.parse import quote
+
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -51,6 +54,20 @@ def test_parse_trade_link_uses_mod_labels(client: TestClient, db: Session) -> No
     [group] = response.json()["search"]["stat_groups"]
     labels = [mod_filter["label"] for mod_filter in group["mod_filters"]]
     assert labels == ["# to maximum Life", "explicit.stat_2"]
+
+
+def test_parse_trade_link_lists_skipped_parts(client: TestClient) -> None:
+    query = {"query": {"name": "Headhunter", "status": {"option": "any"}}}
+    url = f"https://www.pathofexile.com/trade2/search/poe2/Standard?q={quote(json.dumps(query))}"
+
+    response = client.post(
+        f"{TRADE_LINKS_URL}/parse",
+        json={"url": url},
+        headers=register_and_login(client),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["skipped"] == ["the item name or type"]
 
 
 def test_parse_trade_link_bad_link_returns_400(client: TestClient) -> None:

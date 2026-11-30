@@ -1,8 +1,13 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type StatGroup, tradeSearchSchema } from '../api/schemas'
+import { type StatGroup, type TradeSearch, tradeSearchSchema } from '../api/schemas'
 import type { TemplateIn } from '../api/templates'
-import { CATEGORY_OPTIONS, CURRENCY_OPTIONS, STATUS_OPTIONS } from '../lib/tradeOptions'
+import {
+  CATEGORY_OPTIONS,
+  CURRENCY_OPTIONS,
+  itemFilterGroupsFor,
+  STATUS_OPTIONS,
+} from '../lib/tradeOptions'
 import {
   checkboxLabelCls,
   formActionsCls,
@@ -21,6 +26,8 @@ import {
   templateFooterCls,
   templateFormCls,
 } from '../styles'
+import { ImportTradeUrl } from './ImportTradeUrl'
+import { ItemFilterGroup } from './ItemFilterGroup'
 import { StatGroupEditor } from './StatGroupEditor'
 
 interface TemplateFormProps {
@@ -34,13 +41,21 @@ interface TemplateFormProps {
 /** The group a template without groups starts with, so a mod can be added right away. */
 const EMPTY_STAT_GROUP: StatGroup = { type: 'and', min: null, max: null, mod_filters: [] }
 
+/** The groups the form shows: a template without groups gets one empty group. */
+function groupsOrEmpty(statGroups: StatGroup[]): StatGroup[] {
+  return statGroups.length > 0 ? statGroups : [EMPTY_STAT_GROUP]
+}
+
 /** Splits "leveling, boots" into `['leveling', 'boots']`: no spaces around a tag, no empty or repeated tags. */
 function parseTags(text: string): string[] {
   const tags = text.split(',').map((tag) => tag.trim())
   return [...new Set(tags.filter((tag) => tag !== ''))]
 }
 
-/** The form for a template: its name, folder, tags and search settings on the left, its stat groups on the right, and the public checkbox and buttons below both. */
+/**
+ * The form for a template: the {@link ImportTradeUrl} box on top; its name, folder, tags, search settings and
+ * {@link ItemFilterGroup}s on the left; its stat groups on the right; and the public checkbox and buttons below both.
+ */
 export function TemplateForm({ initialValues, onSubmit, isPending, error }: TemplateFormProps) {
   const [name, setName] = useState(initialValues.name)
   const [folder, setFolder] = useState(initialValues.folder ?? '')
@@ -49,10 +64,21 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   const [statusOption, setStatusOption] = useState(initialValues.status_option)
   const [maxPrice, setMaxPrice] = useState(initialValues.max_price?.toString() ?? '')
   const [priceCurrency, setPriceCurrency] = useState(initialValues.price_currency ?? '')
+  const [itemFilters, setItemFilters] = useState(initialValues.item_filters)
   const [isPublic, setIsPublic] = useState(initialValues.is_public)
-  const [statGroups, setStatGroups] = useState(
-    initialValues.stat_groups.length > 0 ? initialValues.stat_groups : [EMPTY_STAT_GROUP],
-  )
+  const [statGroups, setStatGroups] = useState(groupsOrEmpty(initialValues.stat_groups))
+  // Armour values only for armour, DPS only for weapons. A hidden filter keeps its value, in case the category changes back.
+  const shownFilterGroups = itemFilterGroupsFor(category)
+
+  /** Fills the search fields from a pasted link; the name, folder, tags and Public stay as they are. */
+  const applySearch = (search: TradeSearch) => {
+    setCategory(search.category ?? '')
+    setStatusOption(search.status_option)
+    setMaxPrice(search.max_price?.toString() ?? '')
+    setPriceCurrency(search.price_currency ?? '')
+    setItemFilters(search.item_filters)
+    setStatGroups(groupsOrEmpty(search.stat_groups))
+  }
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -67,12 +93,25 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
       status_option: statusOption,
       max_price: maxPrice === '' ? null : Number(maxPrice),
       price_currency: priceCurrency || null,
+      // Only the shown filters: a hidden one, e.g. armour on a ring, would still filter the search.
+      item_filters: Object.fromEntries(
+        shownFilterGroups.map((group) => [
+          group.id,
+          Object.fromEntries(
+            group.filters.flatMap((filter) => {
+              const value = itemFilters[group.id]?.[filter.id]
+              return value ? [[filter.id, value]] : []
+            }),
+          ),
+        ]),
+      ),
       is_public: isPublic,
     })
   }
 
   return (
     <form className={templateFormCls} onSubmit={handleSubmit}>
+      <ImportTradeUrl onImported={applySearch} />
       <div className={templateColumnsCls}>
         <div className={templateFieldsCls}>
           <label className={labelCls}>
@@ -119,6 +158,15 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
               ))}
             </select>
           </label>
+          {/* Right below the category, which decides whether the Equipment filters show. */}
+          {shownFilterGroups.map((group) => (
+            <ItemFilterGroup
+              key={group.id}
+              group={group}
+              values={itemFilters[group.id] ?? {}}
+              onChange={(values) => setItemFilters((old) => ({ ...old, [group.id]: values }))}
+            />
+          ))}
           <label className={labelCls}>
             Listing status
             <select
@@ -165,9 +213,6 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
         </div>
         <fieldset className={statGroupListCls}>
           <legend className={sectionTitleCls}>Stat filters</legend>
-          <p className={hintTextCls}>
-            Pseudo mods (e.g. "+# total maximum Life") add up all sources on the item.
-          </p>
           {/* Groups have no id; the position is their key. */}
           {statGroups.map((group, index) => (
             <StatGroupEditor
