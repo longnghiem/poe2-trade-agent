@@ -16,6 +16,7 @@ const EMPTY_TEMPLATE: TemplateIn = {
   price_currency: null,
   item_filters: {},
   is_public: false,
+  is_favorite: false,
 }
 
 export function TemplateEditorPage() {

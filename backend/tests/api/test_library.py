@@ -89,6 +89,7 @@ def test_copy_template_creates_private_copy(client: TestClient) -> None:
         folder="Alice's",
         tags=["res"],
         stat_groups=STAT_GROUPS,
+        is_favorite=True,
     )
 
     response = client.post(f"{LIBRARY_URL}/{original['id']}/copy", headers=bob)
@@ -97,6 +98,7 @@ def test_copy_template_creates_private_copy(client: TestClient) -> None:
     copy = response.json()
     assert copy["name"] == "Copy of Resists"
     assert copy["is_public"] is False
+    assert copy["is_favorite"] is False
     assert copy["folder"] is None
     assert copy["tags"] == ["res"]
     assert copy["stat_groups"] == STAT_GROUPS

@@ -68,6 +68,7 @@ export const templateSchema = tradeSearchSchema.extend({
   folder: z.string().nullable(),
   tags: z.array(z.string()),
   is_public: z.boolean(),
+  is_favorite: z.boolean(),
   created_at: z.string(),
   updated_at: z.string(),
 })

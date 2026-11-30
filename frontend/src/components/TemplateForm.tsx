@@ -106,6 +106,8 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
         ]),
       ),
       is_public: isPublic,
+      // Not in the form: the star on My templates sets it, and saving keeps it.
+      is_favorite: initialValues.is_favorite,
     })
   }
 

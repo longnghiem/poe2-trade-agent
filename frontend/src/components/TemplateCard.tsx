@@ -6,6 +6,9 @@ import {
   cardCls,
   cardHeaderCls,
   cardTitleCls,
+  favoriteButtonCls,
+  favoriteOffCls,
+  favoriteOnCls,
   hintTextCls,
   mutedTextCls,
   publicBadgeCls,
@@ -22,10 +25,12 @@ interface TemplateCardProps {
   actions: ReactNode
   /** A line under the name, e.g. "by alice". The library passes it; every template there is public, so it has no Public badge. */
   byline?: string
+  /** Shows the star that adds the template to Favorites or takes it out; without it, no star. */
+  onToggleFavorite?: () => void
 }
 
 /** One template: its name, what it searches for, and the buttons the page passes as `actions`. */
-export function TemplateCard({ template, actions, byline }: TemplateCardProps) {
+export function TemplateCard({ template, actions, byline, onToggleFavorite }: TemplateCardProps) {
   const modLabels = template.stat_groups.flatMap((group) =>
     group.mod_filters.map((filter) => filter.label),
   )
@@ -36,6 +41,17 @@ export function TemplateCard({ template, actions, byline }: TemplateCardProps) {
       <div className={cardHeaderCls}>
         <h4 className={cardTitleCls}>{template.name}</h4>
         {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
+        {onToggleFavorite && (
+          <button
+            type="button"
+            className={`${favoriteButtonCls} ${template.is_favorite ? favoriteOnCls : favoriteOffCls}`}
+            aria-label={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+            aria-pressed={template.is_favorite}
+            onClick={onToggleFavorite}
+          >
+            {template.is_favorite ? '★' : '☆'}
+          </button>
+        )}
       </div>
       {byline && <p className={hintTextCls}>{byline}</p>}
       <p className={mutedTextCls}>

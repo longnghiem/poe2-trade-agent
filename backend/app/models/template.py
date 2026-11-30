@@ -27,6 +27,7 @@ class Template(SQLModel, table=True):
     price_currency: str | None = Field(default=None, max_length=30)
     item_filters: dict[str, Any] = Field(default_factory=dict, sa_type=JSONB)
     is_public: bool = False
+    is_favorite: bool = False
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
 
@@ -38,6 +39,8 @@ class TemplateIn(TradeSearch):
     folder: str | None = Field(default=None, max_length=50)
     tags: list[str] = Field(default_factory=list)
     is_public: bool = False
+    # Also listed in the owner's Favorites folder on My templates.
+    is_favorite: bool = False
 
 
 class TemplatePublic(TemplateIn):
