@@ -3,19 +3,24 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { LibraryFilters } from '../api/library'
 import type { LibraryTemplate } from '../api/schemas'
 import { useAuth } from '../auth/useAuth'
+import { CopyIcon, SlidersIcon } from '../components/icons'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
+import { useLeague } from '../hooks/useLeagues'
 import { useCopyTemplate, useLibrary } from '../hooks/useLibrary'
+import { TAB_BLOCKED_MESSAGE, useOpenOnTrade } from '../hooks/useTradeLinks'
 import { CATEGORY_OPTIONS } from '../lib/tradeOptions'
 import {
+  adjustIconCls,
   cardListCls,
+  duplicateIconCls,
   filterBarCls,
   filterSelectCls,
+  iconButtonCls,
   inputCls,
   labelCls,
   mutedTextCls,
   pageTitleCls,
-  secondaryButtonCls,
   statusErrorTextCls,
   textLinkCls,
 } from '../styles'
@@ -31,6 +36,15 @@ export function LibraryPage() {
   const { username } = useAuth()
   // The template whose Open dialog is shown, or null.
   const [openedTemplate, setOpenedTemplate] = useState<LibraryTemplate | null>(null)
+  const { league } = useLeague()
+  const { openOnTrade, isTabBlocked, error: openError } = useOpenOnTrade()
+
+  // A click on a card opens the trade site at once. Without a league yet (no list, nothing typed
+  // before), the dialog opens instead, to type one.
+  const handleOpen = (template: LibraryTemplate) => {
+    if (league.trim() === '') setOpenedTemplate(template)
+    else openOnTrade(league, template)
+  }
 
   const setFilter = (changed: Partial<LibraryFilters>) =>
     setFilters((old) => ({ ...old, ...changed }))
@@ -66,27 +80,32 @@ export function LibraryPage() {
           <TemplateCard
             key={template.id}
             template={template}
+            onOpen={() => handleOpen(template)}
             byline={`by ${template.owner_username}`}
             actions={
               <>
-                <button
-                  type="button"
-                  className={secondaryButtonCls}
-                  onClick={() => setOpenedTemplate(template)}
-                >
-                  Open
-                </button>
                 {/* Your own templates are already in My templates. Usernames are unique. */}
                 {template.owner_username !== username && (
                   <button
                     type="button"
-                    className={secondaryButtonCls}
+                    className={`${iconButtonCls} ${duplicateIconCls}`}
                     disabled={copyMutation.isPending}
                     onClick={() => handleCopy(template)}
+                    aria-label="Copy to my templates"
+                    title="Copy to my templates"
                   >
-                    Copy to my templates
+                    <CopyIcon />
                   </button>
                 )}
+                <button
+                  type="button"
+                  className={`${iconButtonCls} ${adjustIconCls}`}
+                  onClick={() => setOpenedTemplate(template)}
+                  aria-label="Change a few numbers before search"
+                  title="Change a few numbers before search"
+                >
+                  <SlidersIcon />
+                </button>
               </>
             }
           />
@@ -133,6 +152,8 @@ export function LibraryPage() {
         </label>
       </div>
       {copyMutation.error && <p className={statusErrorTextCls}>{copyMutation.error.message}</p>}
+      {openError && <p className={statusErrorTextCls}>{openError.message}</p>}
+      {isTabBlocked && <p className={statusErrorTextCls}>{TAB_BLOCKED_MESSAGE}</p>}
       {results}
       {openedTemplate && (
         <OpenOnTradeDialog template={openedTemplate} onClose={() => setOpenedTemplate(null)} />

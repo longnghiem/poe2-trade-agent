@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'react'
 import type { Template } from '../api/schemas'
 import { categoryLabel, currencyLabel } from '../lib/tradeOptions'
 import {
   cardActionsCls,
+  cardClickableCls,
   cardCls,
+  cardRippleCls,
   cardHeaderCls,
   cardTitleCls,
   favoriteButtonCls,
@@ -16,9 +18,6 @@ import {
   tagListCls,
 } from '../styles'
 
-/** How many mod names a card shows before "+N more". */
-const MAX_MODS_SHOWN = 3
-
 interface TemplateCardProps {
   template: Template
   /** The buttons; each page passes its own. */
@@ -27,17 +26,65 @@ interface TemplateCardProps {
   byline?: string
   /** Shows the star that adds the template to Favorites or takes it out; without it, no star. */
   onToggleFavorite?: () => void
+  /** Called when the card is clicked (not one of its buttons), or on Enter; opens the template on the trade site. */
+  onOpen: () => void
+}
+
+/** Where a ripple starts, inside the card, and how big it grows; `id` restarts the animation on each new hover. */
+interface Ripple {
+  id: number
+  x: number
+  y: number
+  size: number
 }
 
 /** One template: its name, what it searches for, and the buttons the page passes as `actions`. */
-export function TemplateCard({ template, actions, byline, onToggleFavorite }: TemplateCardProps) {
-  const modLabels = template.stat_groups.flatMap((group) =>
-    group.mod_filters.map((filter) => filter.label),
-  )
-  const hiddenMods = modLabels.length - MAX_MODS_SHOWN
+export function TemplateCard({
+  template,
+  actions,
+  byline,
+  onToggleFavorite,
+  onOpen,
+}: TemplateCardProps) {
+  const [ripple, setRipple] = useState<Ripple | null>(null)
+
+  // A faint circle grows from where the pointer came in, about as wide as the card, and fades out.
+  const startRipple = (e: MouseEvent<HTMLLIElement>) => {
+    const card = e.currentTarget.getBoundingClientRect()
+    setRipple((old) => ({
+      id: (old?.id ?? 0) + 1,
+      x: e.clientX - card.left,
+      y: e.clientY - card.top,
+      size: Math.hypot(card.width, card.height),
+    }))
+  }
+
+  // The card's own buttons and links (Edit, Delete, the star, ...) do their own thing, not Open.
+  const handleClick = (e: MouseEvent<HTMLLIElement>) => {
+    if (e.target instanceof Element && e.target.closest('button, a')) return
+    onOpen()
+  }
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLLIElement>) => {
+    if (e.key === 'Enter' && e.target === e.currentTarget) onOpen()
+  }
 
   return (
-    <li className={cardCls}>
+    <li
+      className={`${cardCls} ${cardClickableCls}`}
+      tabIndex={0}
+      aria-label={`Open ${template.name} on the trade site`}
+      onMouseEnter={startRipple}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+    >
+      {ripple && (
+        <span
+          key={ripple.id}
+          className={cardRippleCls}
+          style={{ left: ripple.x, top: ripple.y, width: ripple.size, height: ripple.size }}
+        />
+      )}
       <div className={cardHeaderCls}>
         <h4 className={cardTitleCls}>{template.name}</h4>
         {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
@@ -59,12 +106,6 @@ export function TemplateCard({ template, actions, byline, onToggleFavorite }: Te
         {template.max_price !== null &&
           ` · up to ${template.max_price} ${currencyLabel(template.price_currency)}`}
       </p>
-      {modLabels.length > 0 && (
-        <p>
-          {modLabels.slice(0, MAX_MODS_SHOWN).join(', ')}
-          {hiddenMods > 0 && ` +${hiddenMods} more`}
-        </p>
-      )}
       {template.tags.length > 0 && (
         <ul className={tagListCls}>
           {template.tags.map((tag) => (

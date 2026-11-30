@@ -1,5 +1,20 @@
 @import 'tailwindcss';
 
+/* animate-ripple: a circle that grows from its center and fades out, for the template cards. */
+@theme {
+  --animate-ripple: ripple 900ms ease-out forwards;
+  @keyframes ripple {
+    from {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0.06;
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
+  }
+}
+
 /* Number boxes have no up and down arrows: Chrome and Safari draw them with the spin buttons, Firefox with its number look. */
 @layer base {
   input[type='number']::-webkit-inner-spin-button,

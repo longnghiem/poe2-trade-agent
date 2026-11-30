@@ -96,11 +96,27 @@ export const statGroupTitleCls =
 
 // Template cards
 export const folderTitleCls = 'mt-6 mb-2 text-lg font-semibold text-zinc-300'
+// The folder name as a button that shows or hides the folder's templates.
+export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-zinc-100'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
 export const cardCls = 'flex flex-col gap-2 rounded border border-zinc-800 bg-zinc-800/50 p-4'
+// A card that opens its template on the trade site when clicked; the ripple stays inside it.
+export const cardClickableCls =
+  'relative cursor-pointer overflow-hidden hover:border-zinc-600 focus-visible:outline focus-visible:outline-amber-400'
+// The circle that grows from the pointer when it enters a card; its size and place are set inline.
+export const cardRippleCls = 'pointer-events-none absolute rounded-full bg-zinc-300 animate-ripple'
 export const cardHeaderCls = 'flex items-center gap-2'
 export const cardTitleCls = 'font-semibold'
 export const cardActionsCls = 'mt-auto flex flex-wrap gap-2 pt-2'
+// A square button with only an icon; the color classes below set the icon's color.
+export const iconButtonCls =
+  'flex size-9 cursor-pointer items-center justify-center rounded border border-zinc-700 hover:bg-zinc-700'
+export const editIconCls = 'text-sky-400'
+export const publishedIconCls = 'text-emerald-400'
+export const unpublishedIconCls = 'text-zinc-400'
+export const duplicateIconCls = 'text-violet-400'
+export const adjustIconCls = 'text-amber-400'
+export const deleteIconCls = 'text-red-400'
 export const publicBadgeCls = 'rounded bg-emerald-900 px-2 py-0.5 text-xs text-emerald-200'
 // The star in the card's top right corner: amber when the template is a favorite.
 export const favoriteButtonCls =

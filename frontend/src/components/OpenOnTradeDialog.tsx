@@ -1,7 +1,7 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
 import type { StatGroup, Template, TradeSearch } from '../api/schemas'
 import { useLeague } from '../hooks/useLeagues'
-import { useBuildTradeLink } from '../hooks/useTradeLinks'
+import { TAB_BLOCKED_MESSAGE, useOpenOnTrade } from '../hooks/useTradeLinks'
 import { currencyLabel, itemFilterGroupsFor, statGroupTypeLabel } from '../lib/tradeOptions'
 import {
   dialogCls,
@@ -87,8 +87,7 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
   const [statGroups, setStatGroups] = useState(template.stat_groups)
   const [itemFilters, setItemFilters] = useState(template.item_filters)
   const [maxPrice, setMaxPrice] = useState(template.max_price)
-  const [isTabBlocked, setIsTabBlocked] = useState(false)
-  const tradeLinkMutation = useBuildTradeLink()
+  const { openOnTrade, isTabBlocked, error, isPending } = useOpenOnTrade()
 
   // showModal() puts the dialog above the page, dims the page and keeps the focus inside the dialog.
   useEffect(() => {
@@ -98,14 +97,6 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // The tab opens now, during the click: a tab opened later, when the link has arrived, is blocked as a pop-up.
-    const tab = window.open('', '_blank')
-    if (!tab) {
-      setIsTabBlocked(true)
-      return
-    }
-    // The trade site can't reach back to this page through window.opener.
-    tab.opener = null
     const search: TradeSearch = {
       category: template.category,
       stat_groups: statGroups,
@@ -114,16 +105,7 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
       price_currency: template.price_currency,
       item_filters: itemFilters,
     }
-    tradeLinkMutation.mutate(
-      { league: league.trim(), search },
-      {
-        onSuccess: ({ url }) => {
-          tab.location.href = url
-          onClose()
-        },
-        onError: () => tab.close(),
-      },
-    )
+    openOnTrade(league, search, onClose)
   }
 
   return (
@@ -159,19 +141,13 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
           </span>
           <NumberInput label="Max price" value={maxPrice} onChange={setMaxPrice} />
         </div>
-        {isTabBlocked && (
-          <p className={statusErrorTextCls}>
-            Your browser blocked the new tab. Allow pop-ups for this site, then try again.
-          </p>
-        )}
-        {tradeLinkMutation.error && (
-          <p className={statusErrorTextCls}>{tradeLinkMutation.error.message}</p>
-        )}
+        {isTabBlocked && <p className={statusErrorTextCls}>{TAB_BLOCKED_MESSAGE}</p>}
+        {error && <p className={statusErrorTextCls}>{error.message}</p>}
         <div className={formActionsCls}>
           <button
             className={submitButtonCls}
             type="submit"
-            disabled={league.trim() === '' || tradeLinkMutation.isPending}
+            disabled={league.trim() === '' || isPending}
           >
             Open on trade site
           </button>
