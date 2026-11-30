@@ -44,6 +44,10 @@ export const templateFooterCls = 'flex flex-col gap-4 border-t border-zinc-700 p
 export const formRowCls = 'grid grid-cols-2 gap-4'
 export const checkboxLabelCls = 'flex items-center gap-2 text-sm'
 export const hintTextCls = 'text-xs text-zinc-400'
+// The "Import from a trade site link" box above both columns.
+export const importBoxCls = 'flex flex-col gap-1 text-sm'
+export const importRowCls = 'flex gap-2'
+export const warningTextCls = 'text-sm text-orange-300'
 export const formActionsCls = 'flex items-center gap-2'
 
 // Stat groups and mod filters, laid out like the trade site: fixed-width cells line up in columns

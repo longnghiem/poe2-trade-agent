@@ -1,6 +1,6 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type StatGroup, tradeSearchSchema } from '../api/schemas'
+import { type StatGroup, type TradeSearch, tradeSearchSchema } from '../api/schemas'
 import type { TemplateIn } from '../api/templates'
 import { CATEGORY_OPTIONS, CURRENCY_OPTIONS, STATUS_OPTIONS } from '../lib/tradeOptions'
 import {
@@ -21,6 +21,7 @@ import {
   templateFooterCls,
   templateFormCls,
 } from '../styles'
+import { ImportTradeUrl } from './ImportTradeUrl'
 import { StatGroupEditor } from './StatGroupEditor'
 
 interface TemplateFormProps {
@@ -34,13 +35,21 @@ interface TemplateFormProps {
 /** The group a template without groups starts with, so a mod can be added right away. */
 const EMPTY_STAT_GROUP: StatGroup = { type: 'and', min: null, max: null, mod_filters: [] }
 
+/** The groups the form shows: a template without groups gets one empty group. */
+function groupsOrEmpty(statGroups: StatGroup[]): StatGroup[] {
+  return statGroups.length > 0 ? statGroups : [EMPTY_STAT_GROUP]
+}
+
 /** Splits "leveling, boots" into `['leveling', 'boots']`: no spaces around a tag, no empty or repeated tags. */
 function parseTags(text: string): string[] {
   const tags = text.split(',').map((tag) => tag.trim())
   return [...new Set(tags.filter((tag) => tag !== ''))]
 }
 
-/** The form for a template: its name, folder, tags and search settings on the left, its stat groups on the right, and the public checkbox and buttons below both. */
+/**
+ * The form for a template: the {@link ImportTradeUrl} box on top, its name, folder, tags and search settings on the left,
+ * its stat groups on the right, and the public checkbox and buttons below both.
+ */
 export function TemplateForm({ initialValues, onSubmit, isPending, error }: TemplateFormProps) {
   const [name, setName] = useState(initialValues.name)
   const [folder, setFolder] = useState(initialValues.folder ?? '')
@@ -50,9 +59,16 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   const [maxPrice, setMaxPrice] = useState(initialValues.max_price?.toString() ?? '')
   const [priceCurrency, setPriceCurrency] = useState(initialValues.price_currency ?? '')
   const [isPublic, setIsPublic] = useState(initialValues.is_public)
-  const [statGroups, setStatGroups] = useState(
-    initialValues.stat_groups.length > 0 ? initialValues.stat_groups : [EMPTY_STAT_GROUP],
-  )
+  const [statGroups, setStatGroups] = useState(groupsOrEmpty(initialValues.stat_groups))
+
+  /** Fills the search fields from a pasted link; the name, folder, tags and Public stay as they are. */
+  const applySearch = (search: TradeSearch) => {
+    setCategory(search.category ?? '')
+    setStatusOption(search.status_option)
+    setMaxPrice(search.max_price?.toString() ?? '')
+    setPriceCurrency(search.price_currency ?? '')
+    setStatGroups(groupsOrEmpty(search.stat_groups))
+  }
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -73,6 +89,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
 
   return (
     <form className={templateFormCls} onSubmit={handleSubmit}>
+      <ImportTradeUrl onImported={applySearch} />
       <div className={templateColumnsCls}>
         <div className={templateFieldsCls}>
           <label className={labelCls}>

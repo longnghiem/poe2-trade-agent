@@ -2,7 +2,11 @@ import pytest
 
 from app.models import ModFilter, StatGroup, TradeSearch
 from app.services.trade_link import build_trade_url
-from app.services.trade_url_parser import query_to_search, read_trade_url
+from app.services.trade_url_parser import (
+    query_to_search,
+    read_trade_url,
+    skipped_parts,
+)
 
 # Copied from the trade site: life at least 200, and 2 of 3 resistances at least 30.
 SITE_LINK = (
@@ -47,6 +51,7 @@ def test_read_trade_url_site_link() -> None:
         status_option="any",
         max_price=5,
     )
+    assert skipped_parts(query) == []
 
 
 def test_read_trade_url_reads_our_own_link() -> None:
@@ -69,6 +74,7 @@ def test_read_trade_url_reads_our_own_link() -> None:
 
     assert league == "HC Runes of Aldur"
     assert query_to_search(query) == search
+    assert skipped_parts(query) == []
 
 
 def test_query_to_search_skips_what_a_template_cannot_store() -> None:
@@ -84,6 +90,37 @@ def test_query_to_search_skips_what_a_template_cannot_store() -> None:
     assert query_to_search(query) == TradeSearch(
         stat_groups=[StatGroup(mod_filters=[ModFilter(stat_id="a", label="a")])]
     )
+
+
+def test_skipped_parts_names_what_a_template_cannot_store() -> None:
+    query = {
+        "status": {"option": "online"},
+        "name": "Headhunter",
+        "stats": [
+            {"type": "and", "filters": [{"id": "a", "disabled": True}]},
+            {"type": "not", "filters": [{"id": "b"}]},
+            {"type": "not", "filters": [{"id": "c"}]},
+            {"type": "if", "disabled": True, "filters": [{"id": "d"}]},
+        ],
+        "filters": {
+            "type_filters": {
+                "filters": {
+                    "category": {"option": "accessory.belt"},
+                    "rarity": {"option": "unique"},
+                }
+            },
+            "misc_filters": {"disabled": True, "filters": {"ilvl": {"min": 80}}},
+            "trade_filters": {"filters": {"price": {"min": 1, "max": 5}}},
+        },
+    }
+
+    assert skipped_parts(query) == [
+        "the item name or type",
+        'a "not" stat group',
+        "rarity",
+        "the minimum price",
+        'the seller status "online"',
+    ]
 
 
 @pytest.mark.parametrize(

@@ -82,6 +82,7 @@ export type TradeLink = z.infer<typeof tradeLinkSchema>
 export const parsedTradeUrlSchema = z.object({
   league: z.string(),
   search: tradeSearchSchema,
+  skipped: z.array(z.string()),
 })
 export type ParsedTradeUrl = z.infer<typeof parsedTradeUrlSchema>
 

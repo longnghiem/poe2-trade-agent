@@ -66,3 +66,5 @@ class ParsedTradeUrl(SQLModel):
 
     league: str
     search: TradeSearch
+    # The parts of the link's search that a template can't store
+    skipped: list[str] = Field(default_factory=list)
