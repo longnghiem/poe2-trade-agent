@@ -102,6 +102,11 @@ export const cardHeaderCls = 'flex items-center gap-2'
 export const cardTitleCls = 'font-semibold'
 export const cardActionsCls = 'mt-auto flex flex-wrap gap-2 pt-2'
 export const publicBadgeCls = 'rounded bg-emerald-900 px-2 py-0.5 text-xs text-emerald-200'
+// The star in the card's top right corner: amber when the template is a favorite.
+export const favoriteButtonCls =
+  'ml-auto cursor-pointer px-1 text-xl leading-none hover:text-amber-300'
+export const favoriteOnCls = 'text-amber-400'
+export const favoriteOffCls = 'text-zinc-500'
 export const tagListCls = 'flex flex-wrap gap-1'
 export const tagCls = 'rounded bg-zinc-700 px-2 py-0.5 text-xs'
 

@@ -33,6 +33,7 @@ BODY_ARMOUR = {
     "price_currency": "divine",
     "item_filters": {"req_filters": {"lvl": {"min": None, "max": 30.0}}},
     "is_public": False,
+    "is_favorite": False,
 }
 
 
@@ -117,7 +118,12 @@ def test_update_template_replaces_fields(client: TestClient) -> None:
 
     client.put(
         f"{TEMPLATES_URL}/{template['id']}",
-        json={"name": "New name", "stat_groups": [new_group], "is_public": True},
+        json={
+            "name": "New name",
+            "stat_groups": [new_group],
+            "is_public": True,
+            "is_favorite": True,
+        },
         headers=headers,
     )
 
@@ -125,6 +131,7 @@ def test_update_template_replaces_fields(client: TestClient) -> None:
     assert saved["name"] == "New name"
     assert saved["stat_groups"] == [new_group]
     assert saved["is_public"] is True
+    assert saved["is_favorite"] is True
     assert saved["folder"] is None  # not sent, so back to the default
     assert saved["created_at"] == template["created_at"]
 

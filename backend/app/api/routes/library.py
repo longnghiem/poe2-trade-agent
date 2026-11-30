@@ -35,6 +35,7 @@ def copy_template(
     fields["name"] = f"Copy of {template.name}"[:100]
     fields["folder"] = None  # folders are the owner's own order
     fields["is_public"] = False
+    fields["is_favorite"] = False  # favorites are the owner's own choice
     new_template = Template(**fields, owner_id=current_user.id)
     session.add(new_template)
     session.commit()

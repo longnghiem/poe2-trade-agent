@@ -22,6 +22,9 @@ import {
 /** The group name of templates without a folder; it's listed last. */
 const NO_FOLDER = 'No folder'
 
+/** The first group: the starred templates, which also stay in their own folders. */
+const FAVORITES = 'Favorites'
+
 /** Groups templates by folder, sorted by folder name, with "No folder" last. */
 function groupByFolder(templates: Template[]): [string, Template[]][] {
   const groups = new Map<string, Template[]>()
@@ -46,6 +49,13 @@ export function MyTemplatesPage() {
     if (window.confirm(`Delete "${template.name}"?`)) {
       deleteMutation.mutate(template.id)
     }
+  }
+
+  const handleToggleFavorite = (template: Template) => {
+    updateMutation.mutate({
+      id: template.id,
+      data: { ...template, is_favorite: !template.is_favorite },
+    })
   }
 
   const handleTogglePublic = (template: Template) => {
@@ -124,14 +134,22 @@ export function MyTemplatesPage() {
           ))}
         </div>
       )}
-      {groupByFolder(shownTemplates).map(([folder, folderTemplates]) => (
+      {/* Favorites is always shown first, even when it's empty. */}
+      {[
+        [FAVORITES, shownTemplates.filter((template) => template.is_favorite)] as const,
+        ...groupByFolder(shownTemplates),
+      ].map(([folder, folderTemplates]) => (
         <section key={folder}>
           <h3 className={folderTitleCls}>{folder}</h3>
+          {folderTemplates.length === 0 && (
+            <p className={mutedTextCls}>No favorites yet. Click ☆ on a template to add it here.</p>
+          )}
           <ul className={cardListCls}>
             {folderTemplates.map((template) => (
               <TemplateCard
                 key={template.id}
                 template={template}
+                onToggleFavorite={() => handleToggleFavorite(template)}
                 actions={
                   <>
                     <button

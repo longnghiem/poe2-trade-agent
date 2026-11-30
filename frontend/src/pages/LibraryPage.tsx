@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { LibraryFilters } from '../api/library'
 import type { LibraryTemplate } from '../api/schemas'
+import { useAuth } from '../auth/useAuth'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
 import { useCopyTemplate, useLibrary } from '../hooks/useLibrary'
@@ -27,6 +28,7 @@ export function LibraryPage() {
   const { data: templates, error, isPending } = useLibrary(filters)
   const copyMutation = useCopyTemplate()
   const navigate = useNavigate()
+  const { username } = useAuth()
   // The template whose Open dialog is shown, or null.
   const [openedTemplate, setOpenedTemplate] = useState<LibraryTemplate | null>(null)
 
@@ -74,14 +76,17 @@ export function LibraryPage() {
                 >
                   Open
                 </button>
-                <button
-                  type="button"
-                  className={secondaryButtonCls}
-                  disabled={copyMutation.isPending}
-                  onClick={() => handleCopy(template)}
-                >
-                  Copy to my templates
-                </button>
+                {/* Your own templates are already in My templates. Usernames are unique. */}
+                {template.owner_username !== username && (
+                  <button
+                    type="button"
+                    className={secondaryButtonCls}
+                    disabled={copyMutation.isPending}
+                    onClick={() => handleCopy(template)}
+                  >
+                    Copy to my templates
+                  </button>
+                )}
               </>
             }
           />
