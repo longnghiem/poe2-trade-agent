@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Template } from '../api/schemas'
+import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
 import { useDeleteTemplate, useTemplates, useUpdateTemplate } from '../hooks/useTemplates'
 import {
@@ -38,6 +39,8 @@ export function MyTemplatesPage() {
   const updateMutation = useUpdateTemplate()
   const deleteMutation = useDeleteTemplate()
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  // The template whose Open dialog is shown, or null.
+  const [openedTemplate, setOpenedTemplate] = useState<Template | null>(null)
 
   const handleDelete = (template: Template) => {
     if (window.confirm(`Delete "${template.name}"?`)) {
@@ -131,6 +134,13 @@ export function MyTemplatesPage() {
                 template={template}
                 actions={
                   <>
+                    <button
+                      type="button"
+                      className={secondaryButtonCls}
+                      onClick={() => setOpenedTemplate(template)}
+                    >
+                      Open
+                    </button>
                     <Link className={secondaryButtonCls} to={`/templates/${template.id}/edit`}>
                       Edit
                     </Link>
@@ -155,6 +165,9 @@ export function MyTemplatesPage() {
           </ul>
         </section>
       ))}
+      {openedTemplate && (
+        <OpenOnTradeDialog template={openedTemplate} onClose={() => setOpenedTemplate(null)} />
+      )}
     </>
   )
 }

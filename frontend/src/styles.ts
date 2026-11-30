@@ -85,6 +85,15 @@ export const modResultButtonCls =
 // The result that the arrow keys or the mouse are on; Enter adds it.
 export const modResultActiveCls = 'bg-zinc-700'
 
+// The Open dialog: centered above a dimmed page; it scrolls by itself when the template has many mods.
+export const dialogCls =
+  'm-auto w-full max-w-2xl rounded border border-zinc-700 bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60'
+export const dialogFormCls = 'flex flex-col gap-4'
+export const dialogTitleCls = 'text-lg font-semibold'
+// A group's type, where the editor has its dropdown.
+export const statGroupTitleCls =
+  'flex h-9 min-w-0 flex-1 items-center border-b border-zinc-500 px-2 font-semibold'
+
 // Template cards
 export const folderTitleCls = 'mt-6 mb-2 text-lg font-semibold text-zinc-300'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
