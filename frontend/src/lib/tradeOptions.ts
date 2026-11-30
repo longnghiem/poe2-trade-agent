@@ -113,6 +113,11 @@ export function categoryLabel(category: string | null): string {
   return optionLabel(CATEGORY_OPTIONS, category)
 }
 
+/** The trade site's name for a kind of stat group, e.g. "Weighted Sum" for `weight`. */
+export function statGroupTypeLabel(type: StatGroup['type']): string {
+  return optionLabel(STAT_GROUP_TYPE_OPTIONS, type)
+}
+
 /** The readable name of a currency, e.g. "Divine Orb" for `divine`. */
 export function currencyLabel(currency: string | null): string {
   return optionLabel(CURRENCY_OPTIONS, currency)

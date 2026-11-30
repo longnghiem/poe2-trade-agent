@@ -14,7 +14,8 @@ interface FilterRowProps {
   /** Shows the weight box; only a Weighted Sum group uses weights. */
   showWeight: boolean
   onChange: (modFilter: ModFilter) => void
-  onRemove: () => void
+  /** Without it, the row has no remove button. */
+  onRemove?: () => void
 }
 
 /** One mod in a stat group, as a row like on the trade site: its text and source, then the weight, min and max boxes and a remove button. */
@@ -57,14 +58,16 @@ export function FilterRow({ modFilter, showWeight, onChange, onRemove }: FilterR
           <span className={cellSpacerCls} />
         </>
       )}
-      <button
-        className={removeButtonCls}
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${modFilter.label}`}
-      >
-        ✖
-      </button>
+      {onRemove && (
+        <button
+          className={removeButtonCls}
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${modFilter.label}`}
+        >
+          ✖
+        </button>
+      )}
     </li>
   )
 }
