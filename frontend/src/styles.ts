@@ -105,6 +105,11 @@ export const publicBadgeCls = 'rounded bg-emerald-900 px-2 py-0.5 text-xs text-e
 export const tagListCls = 'flex flex-wrap gap-1'
 export const tagCls = 'rounded bg-zinc-700 px-2 py-0.5 text-xs'
 
+// Library filters: one row of fields, wrapping on narrow screens.
+export const filterBarCls = 'mb-4 flex flex-wrap items-end gap-4'
+// A fixed width, so the box doesn't grow and shrink with the chosen option.
+export const filterSelectCls = `${selectCls} w-48`
+
 // Tag filter chips
 export const chipListCls = 'mb-2 flex flex-wrap gap-2'
 export const chipCls = 'rounded-full border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800'

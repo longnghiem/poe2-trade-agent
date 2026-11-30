@@ -6,6 +6,7 @@ import {
   cardCls,
   cardHeaderCls,
   cardTitleCls,
+  hintTextCls,
   mutedTextCls,
   publicBadgeCls,
   tagCls,
@@ -15,8 +16,16 @@ import {
 /** How many mod names a card shows before "+N more". */
 const MAX_MODS_SHOWN = 3
 
+interface TemplateCardProps {
+  template: Template
+  /** The buttons; each page passes its own. */
+  actions: ReactNode
+  /** A line under the name, e.g. "by alice". The library passes it; every template there is public, so it has no Public badge. */
+  byline?: string
+}
+
 /** One template: its name, what it searches for, and the buttons the page passes as `actions`. */
-export function TemplateCard({ template, actions }: { template: Template; actions: ReactNode }) {
+export function TemplateCard({ template, actions, byline }: TemplateCardProps) {
   const modLabels = template.stat_groups.flatMap((group) =>
     group.mod_filters.map((filter) => filter.label),
   )
@@ -26,8 +35,9 @@ export function TemplateCard({ template, actions }: { template: Template; action
     <li className={cardCls}>
       <div className={cardHeaderCls}>
         <h4 className={cardTitleCls}>{template.name}</h4>
-        {template.is_public && <span className={publicBadgeCls}>Public</span>}
+        {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
       </div>
+      {byline && <p className={hintTextCls}>{byline}</p>}
       <p className={mutedTextCls}>
         {categoryLabel(template.category)}
         {template.max_price !== null &&
