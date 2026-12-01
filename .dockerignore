@@ -1,0 +1,14 @@
+# Not sent to docker build: installed packages, caches, secrets and local files.
+**/node_modules
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+.git
+.idea
+.env
+frontend/dist
+backend/app/frontend
+infra/
+STUDY_NOTEBOOK.md
