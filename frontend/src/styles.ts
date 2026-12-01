@@ -236,8 +236,9 @@ export const iconButtonCls =
 // An empty space as big as an icon button, where a card has no such button.
 export const iconButtonSpacerCls = 'size-9 shrink-0'
 export const editIconCls = 'text-teal-light'
-export const publishedIconCls = 'text-teal'
-export const unpublishedIconCls = 'text-muted'
+// Public: the button looks switched on (teal background); private: a faint icon.
+export const publishedIconCls = 'border-teal-line text-teal-light'
+export const unpublishedIconCls = 'text-faint'
 export const duplicateIconCls = 'text-fg-soft'
 export const adjustIconCls = 'text-gold'
 export const deleteIconCls = 'text-danger'
