@@ -93,6 +93,22 @@ npm run format:check  # Prettier; `npm run format` fixes the files
 npm run build         # type check and production build into dist/
 ```
 
+## Docker image
+
+- Build the image from the repository root:
+```bash
+docker build -f backend/Dockerfile --build-arg VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA -t poe2-trade-agent .
+```
+
+- Run it against the local database from `docker compose up -d`:
+```bash
+docker run --rm -p 8000:8000 --env-file .env --add-host=host.docker.internal:host-gateway \
+  -e DATABASE_URL=postgresql+psycopg://poe2_trade_agent:<password>@host.docker.internal:5433/poe2_trade_templates \
+  poe2-trade-agent
+```
+
+- The app runs at http://localhost:8000, the API docs at http://localhost:8000/api/docs. Ctrl+C stops it.
+
 ## License
 
 [MIT](LICENSE)
