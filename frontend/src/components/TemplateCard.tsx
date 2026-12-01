@@ -15,6 +15,12 @@ import {
   cardMainCls,
   cardPriceCls,
   cardTitleCls,
+  cardWideActionsCls,
+  cardWideCls,
+  cardWideNameCls,
+  cardWideMetaCls,
+  cardWideOwnerCls,
+  cardWideTagsCls,
   favoriteButtonCls,
   favoriteOffCls,
   favoriteOnCls,
@@ -23,6 +29,7 @@ import {
   publicBadgeCls,
   tagCls,
   tagListCls,
+  tagListWideCls,
 } from '../styles'
 
 interface TemplateCardProps {
@@ -41,6 +48,11 @@ interface TemplateCardProps {
    * while its link isn't there yet; once it is, the card is that link.
    */
   onOpen: () => void
+  /**
+   * One card per row, as wide as the page, in four columns: the name, the tags, the category and price with the
+   * `byline` after them, the buttons; no "Changed …" line. Without it, the card is half as wide.
+   */
+  wide?: boolean
 }
 
 /** Where a ripple starts, inside the card, and how big it grows; `id` restarts the animation on each new hover. */
@@ -58,6 +70,7 @@ export function TemplateCard({
   byline,
   onToggleFavorite,
   onOpen,
+  wide = false,
 }: TemplateCardProps) {
   const [ripple, setRipple] = useState<Ripple | null>(null)
   const { data: tradeLink } = useTemplateTradeLink(template)
@@ -83,9 +96,70 @@ export function TemplateCard({
     if (e.key === 'Enter' && e.target === e.currentTarget) onOpen()
   }
 
+  const header = (
+    <div className={cardHeaderCls}>
+      {onToggleFavorite && (
+        <button
+          type="button"
+          className={`${favoriteButtonCls} ${aboveCardLinkCls} ${template.is_favorite ? favoriteOnCls : favoriteOffCls}`}
+          aria-label={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+          title={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+          aria-pressed={template.is_favorite}
+          onClick={onToggleFavorite}
+        >
+          {template.is_favorite ? '★' : '☆'}
+        </button>
+      )}
+      <h4 className={cardTitleCls}>
+        {tradeLink ? (
+          // A real link: the browser opens it in a new tab, or in the background on Ctrl+click or middle-click.
+          <a
+            className={cardLinkCls}
+            href={tradeLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open on the trade site (Ctrl+click or middle-click: in the background)"
+          >
+            {template.name}
+          </a>
+        ) : (
+          template.name
+        )}
+      </h4>
+      {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
+    </div>
+  )
+
+  const categoryAndPrice = (
+    <p className={wide ? cardWideMetaCls : mutedTextCls}>
+      {categoryLabel(template.category)}
+      {/* e.g. "Boots · 50 ex"; above the card's link, so hovering shows the full currency name. */}
+      {template.max_price !== null && (
+        <>
+          {' · '}
+          <span className={aboveCardLinkCls} title={currencyLabel(template.price_currency)}>
+            <span className={cardPriceCls}>{template.max_price}</span>{' '}
+            {currencyShortLabel(template.price_currency)}
+          </span>
+        </>
+      )}
+      {wide && byline && <span className={cardWideOwnerCls}> · {byline}</span>}
+    </p>
+  )
+
+  const tagList = template.tags.length > 0 && (
+    <ul className={wide ? tagListWideCls : tagListCls}>
+      {template.tags.map((tag) => (
+        <li key={tag} className={tagCls}>
+          {tag}
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <li
-      className={`${cardCls} ${cardClickableCls}`}
+      className={`${wide ? cardWideCls : cardCls} ${cardClickableCls}`}
       // With the link, the link itself takes the focus and the clicks.
       tabIndex={tradeLink ? undefined : 0}
       aria-label={tradeLink ? undefined : `Open ${template.name} on the trade site`}
@@ -100,65 +174,26 @@ export function TemplateCard({
           style={{ left: ripple.x, top: ripple.y, width: ripple.size, height: ripple.size }}
         />
       )}
-      <div className={cardMainCls}>
-        <div className={cardHeaderCls}>
-          {onToggleFavorite && (
-            <button
-              type="button"
-              className={`${favoriteButtonCls} ${aboveCardLinkCls} ${template.is_favorite ? favoriteOnCls : favoriteOffCls}`}
-              aria-label={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
-              title={template.is_favorite ? 'Remove from Favorites' : 'Add to Favorites'}
-              aria-pressed={template.is_favorite}
-              onClick={onToggleFavorite}
-            >
-              {template.is_favorite ? '★' : '☆'}
-            </button>
-          )}
-          <h4 className={cardTitleCls}>
-            {tradeLink ? (
-              // A real link: the browser opens it in a new tab, or in the background on Ctrl+click or middle-click.
-              <a
-                className={cardLinkCls}
-                href={tradeLink.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open on the trade site (Ctrl+click or middle-click: in the background)"
-              >
-                {template.name}
-              </a>
-            ) : (
-              template.name
-            )}
-          </h4>
-          {!byline && template.is_public && <span className={publicBadgeCls}>Public</span>}
-        </div>
-        <p className={hintTextCls}>{byline ?? `Changed ${timeAgo(template.updated_at)}`}</p>
-        <p className={mutedTextCls}>
-          {categoryLabel(template.category)}
-          {/* e.g. "Boots · 50 ex"; above the card's link, so hovering shows the full currency name. */}
-          {template.max_price !== null && (
-            <>
-              {' · '}
-              <span className={aboveCardLinkCls} title={currencyLabel(template.price_currency)}>
-                <span className={cardPriceCls}>{template.max_price}</span>{' '}
-                {currencyShortLabel(template.price_currency)}
-              </span>
-            </>
-          )}
-        </p>
-      </div>
-      <div className={cardSideCls}>
-        {template.tags.length > 0 && (
-          <ul className={tagListCls}>
-            {template.tags.map((tag) => (
-              <li key={tag} className={tagCls}>
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className={`${cardActionsCls} ${aboveCardLinkCls}`}>{actions}</div>
-      </div>
+      {wide ? (
+        <>
+          <div className={cardWideNameCls}>{header}</div>
+          <div className={cardWideTagsCls}>{tagList}</div>
+          {categoryAndPrice}
+          <div className={`${cardWideActionsCls} ${aboveCardLinkCls}`}>{actions}</div>
+        </>
+      ) : (
+        <>
+          <div className={cardMainCls}>
+            {header}
+            <p className={hintTextCls}>{byline ?? `Changed ${timeAgo(template.updated_at)}`}</p>
+            {categoryAndPrice}
+          </div>
+          <div className={cardSideCls}>
+            {tagList}
+            <div className={`${cardActionsCls} ${aboveCardLinkCls}`}>{actions}</div>
+          </div>
+        </>
+      )}
     </li>
   )
 }

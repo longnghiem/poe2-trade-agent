@@ -1,35 +1,42 @@
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import type { LibraryFilters } from '../api/library'
+import { parseLibrarySearch } from '../api/library'
 import type { LibraryTemplate } from '../api/schemas'
 import { useAuth } from '../auth/useAuth'
 import { CopyIcon, SlidersIcon } from '../components/icons'
+import { CardColumnsToggle } from '../components/CardColumnsToggle'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
+import { useCardColumns } from '../hooks/useCardColumns'
 import { useCopyTemplate, useLibrary } from '../hooks/useLibrary'
+import { useLibraryCategory } from '../hooks/useLibraryCategory'
 import { useOpenOnTrade } from '../hooks/useTradeLinks'
-import { CATEGORY_OPTIONS } from '../lib/tradeOptions'
 import {
   adjustIconCls,
   cardListCls,
+  cardListOneColumnCls,
   duplicateIconCls,
-  filterBarCls,
-  filterSelectCls,
   iconButtonCls,
-  inputCls,
-  labelCls,
+  iconButtonSpacerCls,
+  librarySearchCls,
   mutedTextCls,
-  pageTitleCls,
+  pageHeaderCls,
+  pageHeaderTitleCls,
+  pageSubtitleCls,
+  pageTitleBlockCls,
   statusErrorTextCls,
   textLinkCls,
 } from '../styles'
 
-const NO_FILTERS: LibraryFilters = { q: '', category: '', tag: '' }
-
 /** Public templates from everyone, the last changed first: filter them, copy one into your templates, or open it on the trade site. */
 export function LibraryPage() {
-  const [filters, setFilters] = useState(NO_FILTERS)
+  // The category is picked in the sidebar; the search box holds a name or "#tag".
+  const { category } = useLibraryCategory()
+  const [search, setSearch] = useState('')
+  const filters = { category, ...parseLibrarySearch(search) }
   const { data: templates, error, isPending } = useLibrary(filters)
+  // Two cards per row, or one; the same choice as on My templates.
+  const { columns, setColumns } = useCardColumns()
   const copyMutation = useCopyTemplate()
   const navigate = useNavigate()
   const { username } = useAuth()
@@ -37,9 +44,7 @@ export function LibraryPage() {
   const [openedTemplate, setOpenedTemplate] = useState<LibraryTemplate | null>(null)
   const { openOnTrade, notice, error: openError } = useOpenOnTrade()
 
-  const setFilter = (changed: Partial<LibraryFilters>) =>
-    setFilters((old) => ({ ...old, ...changed }))
-  const hasFilters = filters.q.trim() !== '' || filters.category !== '' || filters.tag.trim() !== ''
+  const hasFilters = filters.q !== '' || filters.category !== '' || filters.tag !== ''
 
   // A copy opens in the editor, to rename it and change it.
   const handleCopy = (template: LibraryTemplate) =>
@@ -66,17 +71,21 @@ export function LibraryPage() {
     )
   } else {
     results = (
-      <ul className={cardListCls}>
+      <ul className={columns === 2 ? cardListCls : cardListOneColumnCls}>
         {templates.map((template) => (
           <TemplateCard
             key={template.id}
             template={template}
             onOpen={() => openOnTrade(template)}
+            wide={columns === 1}
             byline={`by ${template.owner_username}`}
             actions={
               <>
-                {/* Your own templates are already in My templates. Usernames are unique. */}
-                {template.owner_username !== username && (
+                {/* Your own templates are already in My templates. Usernames are unique. An empty space keeps
+                    the buttons as wide as on the others' cards, so the columns of the wide cards line up. */}
+                {template.owner_username === username ? (
+                  <span className={iconButtonSpacerCls} />
+                ) : (
                   <button
                     type="button"
                     className={`${iconButtonCls} ${duplicateIconCls}`}
@@ -107,40 +116,20 @@ export function LibraryPage() {
 
   return (
     <>
-      <h2 className={pageTitleCls}>Library</h2>
-      <div className={filterBarCls}>
-        <label className={labelCls}>
-          Name
-          <input
-            className={inputCls}
-            value={filters.q}
-            onChange={(e) => setFilter({ q: e.target.value })}
-            placeholder="e.g. boots"
-          />
-        </label>
-        <label className={labelCls}>
-          Item category
-          <select
-            className={filterSelectCls}
-            value={filters.category}
-            onChange={(e) => setFilter({ category: e.target.value })}
-          >
-            {CATEGORY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={labelCls}>
-          Tag
-          <input
-            className={inputCls}
-            value={filters.tag}
-            onChange={(e) => setFilter({ tag: e.target.value })}
-            placeholder="e.g. leveling"
-          />
-        </label>
+      <div className={pageHeaderCls}>
+        <div className={pageTitleBlockCls}>
+          <h2 className={pageHeaderTitleCls}>Library</h2>
+          <p className={pageSubtitleCls}>Public templates from everyone</p>
+        </div>
+        <input
+          className={librarySearchCls}
+          type="search"
+          aria-label="Search by name or #tag"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or #tag"
+        />
+        <CardColumnsToggle columns={columns} onChange={setColumns} />
       </div>
       {copyMutation.error && <p className={statusErrorTextCls}>{copyMutation.error.message}</p>}
       {openError && <p className={statusErrorTextCls}>{openError.message}</p>}

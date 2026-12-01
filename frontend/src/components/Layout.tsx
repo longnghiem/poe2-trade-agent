@@ -20,6 +20,7 @@ import {
   userRowCls,
 } from '../styles'
 import { FolderNav } from './FolderNav'
+import { LibraryCategoryNav } from './LibraryCategoryNav'
 import { Footer } from './Footer'
 import { LeagueSelect } from './LeagueSelect'
 
@@ -71,9 +72,10 @@ export function Layout({ children }: { children: ReactNode }) {
             Library
           </NavLink>
         </nav>
-        {/* The page's own list: the folders and tags on My templates. */}
+        {/* The page's own list: the folders and tags on My templates, the categories in the Library. */}
         <Routes>
           <Route path="/" element={<FolderNav />} />
+          <Route path="/library" element={<LibraryCategoryNav />} />
           <Route path="*" element={null} />
         </Routes>
         <div className={sidebarBottomCls}>

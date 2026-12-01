@@ -75,3 +75,23 @@ export function SlidersIcon() {
     </Icon>
   )
 }
+
+/** Two boxes side by side, for showing the cards two per row. */
+export function TwoColumnsIcon() {
+  return (
+    <Icon>
+      <rect x="3" y="4" width="7" height="16" rx="1" />
+      <rect x="14" y="4" width="7" height="16" rx="1" />
+    </Icon>
+  )
+}
+
+/** Two wide boxes stacked, for showing the cards one per row at full width. */
+export function OneColumnIcon() {
+  return (
+    <Icon>
+      <rect x="3" y="4" width="18" height="7" rx="1" />
+      <rect x="3" y="13" width="18" height="7" rx="1" />
+    </Icon>
+  )
+}

@@ -148,6 +148,14 @@ export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:tex
 export const folderCountCls =
   'rounded-full border border-teal-line px-2 font-mono text-xs font-normal text-teal-light'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
+// The same list with one card per row, each as wide as the page.
+export const cardListOneColumnCls = 'grid gap-3'
+// The toggle between two columns and one: two icon buttons in one box; ml-auto pushes it to the right of the header.
+export const cardColumnsToggleCls = 'ml-auto flex border border-line-strong'
+export const cardColumnsButtonCls =
+  'flex size-9 cursor-pointer items-center justify-center text-faint hover:text-fg'
+export const cardColumnsButtonActiveCls =
+  'flex size-9 cursor-pointer items-center justify-center bg-active text-teal-light'
 // Two columns: the star and name above the category and price; the tags above the buttons.
 export const cardCls = 'flex gap-3 border border-line bg-panel p-4'
 export const cardMainCls = 'flex min-w-0 flex-1 flex-col justify-between gap-2'
@@ -171,6 +179,8 @@ export const cardActionsCls = 'mt-auto flex flex-wrap justify-end gap-2'
 // A square button with only an icon; the color classes below set the icon's color.
 export const iconButtonCls =
   'flex size-9 cursor-pointer items-center justify-center border border-line-strong hover:bg-hover'
+// An empty space as big as an icon button, where a card has no such button.
+export const iconButtonSpacerCls = 'size-9 shrink-0'
 export const editIconCls = 'text-teal-light'
 export const publishedIconCls = 'text-teal'
 export const unpublishedIconCls = 'text-muted'
@@ -186,13 +196,24 @@ export const favoriteOffCls = 'text-faint'
 // The max price in the card's second line: the number in gold digits, then the short currency.
 export const cardPriceCls = 'font-mono text-gold'
 export const tagListCls = 'flex flex-wrap justify-end gap-1'
+// The wide card (one per row), four columns on one level: the name, the tags, the category and price (and the owner
+// in the Library), the buttons. The name and tag columns share the free width 3:2, so they line up on every card.
+export const cardWideCls = 'flex items-center gap-6 border border-line bg-panel p-4'
+export const cardWideNameCls = 'min-w-0 flex-3'
+export const cardWideTagsCls = 'min-w-0 flex-2'
+export const cardWideMetaCls = 'w-64 shrink-0 text-muted'
+// "by alice" after the price, fainter than the category and price.
+export const cardWideOwnerCls = 'text-faint'
+export const cardWideActionsCls = 'flex shrink-0 gap-2'
+export const tagListWideCls = 'flex flex-wrap gap-1'
 export const tagCls =
   'rounded-full border border-line-strong bg-hover px-2 py-0.5 text-xs text-fg-soft'
 
-// Library filters: one row of fields, wrapping on narrow screens.
-export const filterBarCls = 'mb-4 flex flex-wrap items-end gap-4'
-// A fixed width, so the box doesn't grow and shrink with the chosen option.
-export const filterSelectCls = `${selectCls} w-48`
+// Library: the title with a subtitle on the left, the search box on the right.
+export const pageTitleBlockCls = 'flex flex-1 flex-col gap-0.5'
+export const pageSubtitleCls = 'text-sm text-muted'
+export const librarySearchCls =
+  'w-60 border border-line-strong bg-field px-3 py-2 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 
 // Tag chips
 // The tags to pick from in the template form: about four rows, then it scrolls.

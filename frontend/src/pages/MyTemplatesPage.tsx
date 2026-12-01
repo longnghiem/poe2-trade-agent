@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Template } from '../api/schemas'
 import { CopyIcon, PencilIcon, PublishIcon, SlidersIcon, TrashIcon } from '../components/icons'
+import { CardColumnsToggle } from '../components/CardColumnsToggle'
 import { OpenOnTradeDialog } from '../components/OpenOnTradeDialog'
 import { TemplateCard } from '../components/TemplateCard'
+import { useCardColumns } from '../hooks/useCardColumns'
 import { useFolderParams } from '../hooks/useFolderParams'
 import {
   useCreateTemplate,
@@ -18,6 +20,7 @@ import { loadLastFolder, saveLastFolder } from '../lib/lastFolder'
 import {
   adjustIconCls,
   cardListCls,
+  cardListOneColumnCls,
   deleteIconCls,
   duplicateIconCls,
   editIconCls,
@@ -42,6 +45,8 @@ export function MyTemplatesPage() {
   const createMutation = useCreateTemplate()
   // The folder and tags picked in the sidebar.
   const { folder, tags, setFolder } = useFolderParams()
+  // Two cards per row, or one; the same choice as in the Library.
+  const { columns, setColumns } = useCardColumns()
 
   const renameMutation = useRenameFolder()
   // Whether the folder's name is being edited, and the name typed so far.
@@ -153,7 +158,8 @@ export function MyTemplatesPage() {
           Open all {shownTemplates.length} ↗
         </button>
       )}
-      <Link className={`${submitButtonCls} ml-auto`} to="/templates/new">
+      <CardColumnsToggle columns={columns} onChange={setColumns} />
+      <Link className={submitButtonCls} to="/templates/new">
         + New template
       </Link>
     </div>
@@ -213,12 +219,13 @@ export function MyTemplatesPage() {
             : 'No templates here.'}
         </p>
       )}
-      <ul className={cardListCls}>
+      <ul className={columns === 2 ? cardListCls : cardListOneColumnCls}>
         {shownTemplates.map((template) => (
           <TemplateCard
             key={template.id}
             template={template}
             onOpen={() => openOnTrade(template)}
+            wide={columns === 1}
             onToggleFavorite={() => handleToggleFavorite(template)}
             actions={
               <>

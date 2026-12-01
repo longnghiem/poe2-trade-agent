@@ -16,6 +16,15 @@ export interface LibraryFilters {
   tag: string
 }
 
+/** No filter set: the newest public templates. */
+export const NO_FILTERS: LibraryFilters = { q: '', category: '', tag: '' }
+
+/** Reads the Library's one search box: "#leveling" searches the tag "leveling", anything else part of the name. */
+export function parseLibrarySearch(text: string): Pick<LibraryFilters, 'q' | 'tag'> {
+  const trimmed = text.trim()
+  return trimmed.startsWith('#') ? { q: '', tag: trimmed.slice(1).trim() } : { q: trimmed, tag: '' }
+}
+
 /** Calls `GET /library`: up to 50 public templates, the last changed first. Only the filters that are set go into the address. */
 export function fetchLibrary(filters: LibraryFilters): Promise<LibraryTemplate[]> {
   const params = new URLSearchParams()
