@@ -1,45 +1,46 @@
 // Page layout
-export const pageCls = 'flex min-h-screen flex-col bg-zinc-900 text-zinc-100'
-export const headerCls = 'border-b border-zinc-800'
+export const pageCls = 'flex min-h-screen flex-col bg-page text-fg'
+export const headerCls = 'border-b border-line bg-sidebar'
 export const headerInnerCls = 'mx-auto flex max-w-5xl items-center gap-6 px-4 py-3'
-export const headerTitleCls = 'text-lg font-semibold'
+export const headerTitleCls = 'font-heading text-[22px] font-bold text-gold'
 // The app name links to the landing page (My templates, or the login page when logged out).
-export const headerTitleLinkCls = 'hover:text-amber-300'
+export const headerTitleLinkCls = 'hover:text-gold-light'
 // The league picker next to the username; smaller than the form fields.
 export const headerSelectCls =
-  'w-48 rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-zinc-100 focus:border-amber-400 focus:outline-none'
+  'w-48 border border-line-strong bg-field px-2 py-1 text-sm text-fg focus:border-teal focus:outline-none'
 export const headerInputCls =
-  'w-48 rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-sm text-amber-200 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none'
+  'w-48 border border-line-strong bg-field px-2 py-1 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 export const mainCls = 'mx-auto w-full max-w-5xl flex-1 px-4 py-6'
 
 // Header nav
 export const navCls = 'flex flex-1 gap-4'
-export const navLinkInactiveCls = 'text-zinc-400 hover:text-zinc-100'
-export const navLinkActiveCls = 'text-amber-400'
+export const navLinkInactiveCls = 'text-muted hover:text-fg'
+export const navLinkActiveCls = 'text-teal-light'
 
 // Footer
-export const footerCls = 'border-t border-zinc-800 px-4 py-3 text-center text-xs text-zinc-400'
-export const footerLinkCls = 'underline hover:text-zinc-200'
+export const footerCls = 'border-t border-line px-4 py-3 text-center text-xs text-faint'
+export const footerLinkCls = 'underline hover:text-fg-soft'
 
 // Pages
 export const pageHeaderCls = 'flex items-start justify-between gap-4'
-export const pageTitleCls = 'mb-4 text-2xl font-semibold'
-export const mutedTextCls = 'text-zinc-400'
-export const textLinkCls = 'text-amber-400 underline hover:text-amber-300'
+export const pageTitleCls =
+  'mb-4 font-heading text-[34px] font-semibold tracking-wide text-gold-light'
+export const mutedTextCls = 'text-muted'
+export const textLinkCls = 'text-teal-light underline hover:text-fg-bright'
 
 // Forms and buttons
 export const formCls = 'flex max-w-sm flex-col gap-4'
-export const labelCls = 'flex flex-col gap-1 text-sm'
-// Text the user typed is amber, to tell it apart from the app's own text; placeholders stay grey.
+export const labelCls = 'flex flex-col gap-1 text-sm text-muted'
+// Text the user typed is gold, to tell it apart from the app's own text; placeholders stay grey.
 export const inputCls =
-  'rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-base text-amber-200 placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none'
+  'border border-line-strong bg-field px-3 py-2 text-base text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 export const selectCls =
-  'rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-base text-zinc-100 focus:border-amber-400 focus:outline-none'
-export const statusErrorTextCls = 'text-sm text-red-400'
+  'border border-line-strong bg-field px-3 py-2 text-base text-fg focus:border-teal focus:outline-none'
+export const statusErrorTextCls = 'text-sm text-danger'
 export const submitButtonCls =
-  'rounded bg-amber-500 px-4 py-2 font-semibold text-zinc-900 hover:bg-amber-400 disabled:opacity-50'
+  'bg-teal px-4 py-2 font-semibold text-sidebar hover:bg-teal-hover disabled:opacity-50'
 export const secondaryButtonCls =
-  'rounded border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800'
+  'border border-line-strong px-3 py-1 text-sm text-fg-soft hover:bg-hover hover:text-fg'
 
 // Template form
 export const templateFormCls = 'flex flex-col gap-6'
@@ -47,82 +48,84 @@ export const templateFormCls = 'flex flex-col gap-6'
 export const templateColumnsCls = 'grid gap-8 md:grid-cols-[20rem_1fr]'
 export const templateFieldsCls = 'flex flex-col gap-4'
 // Below both columns, after a line: the public checkbox and the save and cancel buttons.
-export const templateFooterCls = 'flex flex-col gap-4 border-t border-zinc-700 pt-6'
+export const templateFooterCls = 'flex flex-col gap-4 border-t border-line pt-6'
 // A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
 export const formRowCls = 'grid grid-cols-[5rem_1fr] gap-4'
 export const checkboxLabelCls = 'flex items-center gap-2 text-sm'
-export const hintTextCls = 'text-xs text-zinc-400'
+export const hintTextCls = 'text-xs text-faint'
 // The "Import from a trade site link" box above both columns.
 export const importBoxCls = 'flex flex-col gap-1 text-sm'
 export const importRowCls = 'flex gap-2'
-export const warningTextCls = 'text-sm text-orange-300'
+export const warningTextCls = 'text-sm text-gold-dim'
 export const formActionsCls = 'flex items-center gap-2'
 
 // Stat groups and mod filters, laid out like the trade site: fixed-width cells line up in columns
 // min-w-0: a fieldset is at least as wide as its content, which would push its grid column wider.
 export const statGroupListCls = 'flex min-w-0 flex-col gap-4'
-export const sectionTitleCls = 'mb-1 text-sm font-semibold'
+export const sectionTitleCls = 'mb-1 font-heading text-lg font-semibold text-gold-dim'
 export const statGroupCls = 'flex flex-col gap-1 [font-variant-caps:small-caps]'
 export const statGroupHeaderCls = 'flex items-center gap-1'
 export const statGroupTypeCls =
-  'h-9 min-w-0 flex-1 border-b border-zinc-500 bg-zinc-900 px-2 font-semibold text-zinc-100 focus:border-amber-400 focus:outline-none'
+  'h-9 min-w-0 flex-1 border-b border-line-hover bg-page px-2 font-semibold text-fg focus:border-teal focus:outline-none'
 export const numberInputCls =
-  'h-9 w-20 shrink-0 bg-zinc-700/60 px-2 text-center text-sm text-amber-200 placeholder:text-zinc-400 focus:outline focus:outline-amber-400'
+  'h-9 w-20 shrink-0 border border-line-strong bg-field px-2 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 export const cellSpacerCls = 'w-20 shrink-0'
 export const filterListCls = 'flex flex-col gap-1'
 export const filterRowCls = 'flex items-center gap-1 text-sm'
 export const filterLabelCls =
-  'flex h-9 min-w-0 flex-1 items-center gap-2 border-l-2 border-zinc-600 bg-zinc-800 px-3'
-export const filterSourceCls = 'ml-auto text-xs text-zinc-400'
+  'flex h-9 min-w-0 flex-1 items-center gap-2 border-l-2 border-line-strong bg-panel px-3'
+export const filterSourceCls = 'ml-auto text-xs text-faint'
 export const removeButtonCls =
-  'flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-300 hover:bg-zinc-700 hover:text-red-400'
+  'flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center text-faint hover:bg-danger-bg hover:text-danger'
 // Leaves room for the remove button column, so the bar ends under the max column.
 export const modPickerCls = 'relative mr-9'
 export const addStatFilterCls =
-  'h-9 w-full bg-zinc-800 px-3 text-center text-sm text-amber-200 placeholder:text-zinc-300 focus:outline focus:outline-amber-400'
+  'h-9 w-full bg-panel px-3 text-center text-sm text-gold placeholder:text-teal focus:outline focus:outline-teal'
 // Floats over what's below the picker, like on the trade site, so opening it doesn't push the page down.
 export const modDropdownCls =
-  'absolute inset-x-0 top-full z-10 rounded border border-zinc-700 bg-zinc-900 shadow-lg shadow-black/50'
+  'absolute inset-x-0 top-full z-10 border border-line-strong bg-field shadow-lg shadow-black/50'
 export const modDropdownMessageCls = 'px-3 py-2 text-sm'
 export const modResultListCls = 'max-h-64 overflow-y-auto'
 export const modSourceHeadingCls =
-  'bg-zinc-800 px-3 py-1 text-xs font-semibold tracking-wide text-zinc-400 uppercase'
+  'bg-panel px-3 py-1 text-xs font-semibold tracking-wide text-muted uppercase'
 export const modResultButtonCls =
-  'w-full px-3 py-1 text-left text-sm disabled:cursor-default disabled:text-zinc-500'
+  'w-full px-3 py-1 text-left text-sm disabled:cursor-default disabled:text-faint'
 // The result that the arrow keys or the mouse are on; Enter adds it.
-export const modResultActiveCls = 'bg-zinc-700'
+export const modResultActiveCls = 'bg-hover'
 
 // The Open dialog: centered above a dimmed page; it scrolls by itself when the template has many mods.
 export const dialogCls =
-  'm-auto w-full max-w-2xl rounded border border-zinc-700 bg-zinc-900 p-6 text-zinc-100 backdrop:bg-black/60'
+  'm-auto w-full max-w-2xl border border-line-strong bg-page p-6 text-fg backdrop:bg-black/60'
 export const dialogFormCls = 'flex flex-col gap-4'
-export const dialogTitleCls = 'text-lg font-semibold'
+export const dialogTitleCls = 'font-heading text-2xl font-semibold text-gold-light'
 // A group's type, where the editor has its dropdown.
 export const statGroupTitleCls =
-  'flex h-9 min-w-0 flex-1 items-center border-b border-zinc-500 px-2 font-semibold'
+  'flex h-9 min-w-0 flex-1 items-center border-b border-line-hover px-2 font-semibold'
 
 // Template cards
 // Each folder starts with a line above it, so the folders stand apart.
-export const folderSectionCls = 'mt-6 border-t border-zinc-700 pt-3'
-export const folderTitleCls = 'mb-2 flex items-center gap-2 text-lg font-semibold text-zinc-300'
+export const folderSectionCls = 'mt-6 border-t border-line pt-3'
+export const folderTitleCls =
+  'mb-2 flex items-center gap-2 font-heading text-xl font-semibold text-gold-dim'
 // The pencil after a folder name, and the box that replaces the name while renaming.
 export const folderRenameButtonCls =
-  'flex size-7 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-zinc-700 hover:text-sky-400'
+  'flex size-7 cursor-pointer items-center justify-center text-faint hover:bg-hover hover:text-teal-light'
 export const folderNameInputCls =
-  'rounded border border-amber-400 bg-zinc-800 px-2 py-0.5 text-base font-normal text-amber-200 focus:outline-none'
+  'border border-teal bg-field px-2 py-0.5 font-sans text-base font-normal text-gold focus:outline-none'
 // The folder name as a button that shows or hides the folder's templates.
-export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-zinc-100'
+export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-gold'
 // How many templates the folder has, after its name.
-export const folderCountCls = 'rounded-full bg-zinc-700 px-2 text-xs font-normal text-zinc-300'
+export const folderCountCls =
+  'rounded-full border border-teal-line px-2 font-mono text-xs font-normal text-teal-light'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
-export const cardCls = 'flex flex-col gap-2 rounded border border-zinc-800 bg-zinc-800/50 p-4'
+export const cardCls = 'flex flex-col gap-2 border border-line bg-panel p-4'
 // A card that opens its template on the trade site when clicked; the ripple stays inside it.
 export const cardClickableCls =
-  'relative cursor-pointer overflow-hidden hover:border-zinc-600 focus-visible:outline focus-visible:outline-amber-400'
+  'relative cursor-pointer overflow-hidden hover:border-line-hover hover:bg-panel-hover focus-visible:outline focus-visible:outline-teal'
 // The circle that grows from the pointer when it enters a card; its size and place are set inline.
-export const cardRippleCls = 'pointer-events-none absolute rounded-full bg-zinc-300 animate-ripple'
+export const cardRippleCls = 'pointer-events-none absolute rounded-full bg-fg animate-ripple'
 export const cardHeaderCls = 'flex items-center gap-2'
-export const cardTitleCls = 'font-semibold'
+export const cardTitleCls = 'font-semibold text-fg-bright'
 // The card's name as a link to the trade site whose ::after covers the whole card, so a click,
 // Ctrl+click or middle-click anywhere on the card opens the link (the last two in a background tab).
 export const cardLinkCls =
@@ -132,21 +135,23 @@ export const aboveCardLinkCls = 'relative z-10'
 export const cardActionsCls = 'mt-auto flex flex-wrap gap-2 pt-2'
 // A square button with only an icon; the color classes below set the icon's color.
 export const iconButtonCls =
-  'flex size-9 cursor-pointer items-center justify-center rounded border border-zinc-700 hover:bg-zinc-700'
-export const editIconCls = 'text-sky-400'
-export const publishedIconCls = 'text-emerald-400'
-export const unpublishedIconCls = 'text-zinc-400'
-export const duplicateIconCls = 'text-violet-400'
-export const adjustIconCls = 'text-amber-400'
-export const deleteIconCls = 'text-red-400'
-export const publicBadgeCls = 'rounded bg-emerald-900 px-2 py-0.5 text-xs text-emerald-200'
-// The star in the card's top right corner: amber when the template is a favorite.
+  'flex size-9 cursor-pointer items-center justify-center border border-line-strong hover:bg-hover'
+export const editIconCls = 'text-teal-light'
+export const publishedIconCls = 'text-teal'
+export const unpublishedIconCls = 'text-muted'
+export const duplicateIconCls = 'text-fg-soft'
+export const adjustIconCls = 'text-gold'
+export const deleteIconCls = 'text-danger'
+export const publicBadgeCls =
+  'border border-teal-line px-1.5 text-[11px] tracking-[.06em] text-teal-light uppercase'
+// The star in the card's top right corner: gold when the template is a favorite.
 export const favoriteButtonCls =
-  'ml-auto cursor-pointer px-1 text-xl leading-none hover:text-amber-300'
-export const favoriteOnCls = 'text-amber-400'
-export const favoriteOffCls = 'text-zinc-500'
+  'ml-auto cursor-pointer px-1 text-xl leading-none hover:text-gold-light'
+export const favoriteOnCls = 'text-gold'
+export const favoriteOffCls = 'text-faint'
 export const tagListCls = 'flex flex-wrap gap-1'
-export const tagCls = 'rounded bg-zinc-700 px-2 py-0.5 text-xs'
+export const tagCls =
+  'rounded-full border border-line-strong bg-hover px-2 py-0.5 text-xs text-fg-soft'
 
 // Library filters: one row of fields, wrapping on narrow screens.
 export const filterBarCls = 'mb-4 flex flex-wrap items-end gap-4'
@@ -157,6 +162,6 @@ export const filterSelectCls = `${selectCls} w-48`
 export const chipListCls = 'mb-2 flex flex-wrap gap-2'
 // The tags to pick from in the template form: about four rows, then it scrolls.
 export const tagChoiceListCls = 'mb-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto'
-export const chipCls = 'rounded-full border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800'
-export const chipActiveCls =
-  'rounded-full border border-amber-400 bg-amber-400 px-3 py-1 text-sm text-zinc-900'
+export const chipCls =
+  'border border-line-strong px-3 py-1 text-sm text-fg-soft hover:bg-hover hover:text-fg'
+export const chipActiveCls = 'border border-teal bg-teal px-3 py-1 text-sm text-sidebar'

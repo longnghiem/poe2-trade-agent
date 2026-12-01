@@ -1,7 +1,39 @@
 @import 'tailwindcss';
 
-/* animate-ripple: a circle that grows from its center and fades out, for the template cards. */
 @theme {
+  /* The three fonts; font-sans is the default for the whole page. */
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --font-heading: 'Cormorant SC', serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* The dark teal and gold colours, e.g. bg-page, border-line-strong, text-gold. */
+  --color-page: #0c1012;
+  --color-sidebar: #090c0e;
+  --color-panel: #11171a;
+  --color-panel-hover: #131b1e;
+  --color-field: #121719;
+  --color-line: #1f282d;
+  --color-line-strong: #26323a;
+  --color-line-hover: #35504a;
+  --color-active: #162024;
+  --color-hover: #182226;
+  --color-fg: #dfe3df;
+  --color-fg-bright: #e7ebe7;
+  --color-fg-soft: #a9b3af;
+  --color-muted: #8c9894;
+  --color-faint: #5f6b67;
+  --color-teal: #5f9c8c;
+  --color-teal-hover: #76b3a3;
+  --color-teal-light: #8fc7b6;
+  --color-teal-line: #2f5a50;
+  --color-teal-dark: #173029;
+  --color-gold: #d9c08a;
+  --color-gold-dim: #b89a5e;
+  --color-gold-light: #e7d6ae;
+  --color-danger: #e08a7a;
+  --color-danger-bg: #2a1816;
+
+  /* animate-ripple: a circle that grows from its center and fades out, for the template cards. */
   --animate-ripple: ripple 900ms ease-out forwards;
   @keyframes ripple {
     from {
@@ -37,15 +69,14 @@
     appearance: base-select;
   }
   ::picker(select) {
-    border: 1px solid var(--color-zinc-700);
-    border-radius: 0.25rem;
-    background-color: var(--color-zinc-800);
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-field);
   }
   option {
-    color: var(--color-zinc-100);
+    color: var(--color-fg);
   }
   option:hover,
   option:focus-visible {
-    background-color: var(--color-zinc-700);
+    background-color: var(--color-hover);
   }
 }
