@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { TemplateIn } from '../api/templates'
 import { TemplateForm } from '../components/TemplateForm'
 import { useCreateTemplate, useTemplate, useUpdateTemplate } from '../hooks/useTemplates'
@@ -36,8 +36,13 @@ export function TemplateEditorPage() {
 function NewTemplate() {
   const navigate = useNavigate()
   const createMutation = useCreateTemplate()
-  // Starts in the folder of the last saved template.
-  const [initialValues] = useState(() => ({ ...EMPTY_TEMPLATE, folder: loadLastFolder() }))
+  // ?folder=Boots, from "+" next to Folders in the sidebar.
+  const [searchParams] = useSearchParams()
+  // Starts in the folder from the address, or else in the folder of the last saved template.
+  const [initialValues] = useState(() => ({
+    ...EMPTY_TEMPLATE,
+    folder: searchParams.get('folder') ?? loadLastFolder(),
+  }))
   return (
     <TemplateForm
       initialValues={initialValues}

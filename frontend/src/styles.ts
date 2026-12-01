@@ -28,14 +28,37 @@ export const authShellCls = 'flex min-h-screen flex-col bg-page text-fg'
 export const authHeaderCls = 'mx-auto w-full max-w-md px-2 pt-10'
 export const authMainCls = 'mx-auto w-full max-w-md flex-1 px-4 py-8'
 
+// Sidebar lists: the folders and tags of My templates.
+export const sideSectionCls = 'flex flex-col gap-1'
+export const sideHeadingCls =
+  'px-2.5 pb-1.5 font-heading text-base font-semibold tracking-[.06em] text-gold-dim'
+// The "Folders" heading with the "+" (new folder) at its right end.
+export const sideHeadingRowCls = 'flex items-center justify-between'
+export const sideAddButtonCls = 'cursor-pointer px-2.5 pb-1.5 text-faint hover:text-fg'
+export const sideItemCls =
+  'flex cursor-pointer items-center justify-between gap-2 px-2.5 py-2 text-left text-[15px] text-muted hover:text-fg'
+export const sideItemActiveCls =
+  'flex cursor-pointer items-center justify-between gap-2 bg-active px-2.5 py-2 text-left text-[15px] text-fg'
+export const sideCountCls = 'font-mono text-[13px] text-faint'
+export const sideTagListCls = 'flex flex-wrap gap-1.5 px-2.5'
+export const sideTagCls =
+  'cursor-pointer border border-line-strong px-2 py-0.5 text-[13px] text-fg-soft hover:text-fg'
+export const sideTagActiveCls =
+  'cursor-pointer border border-teal bg-teal px-2 py-0.5 text-[13px] text-sidebar'
+
 // Footer
 export const footerCls = 'border-t border-line px-4 py-3 text-center text-xs text-faint'
 export const footerLinkCls = 'underline hover:text-fg-soft'
 
 // Pages
-export const pageHeaderCls = 'flex items-start justify-between gap-4'
-export const pageTitleCls =
-  'mb-4 font-heading text-[34px] font-semibold tracking-wide text-gold-light'
+// A page title with buttons in one row; the title has no margin of its own there.
+export const pageHeaderCls = 'mb-4 flex items-center gap-4'
+export const pageHeaderTitleCls =
+  'font-heading text-[34px] font-semibold tracking-wide text-gold-light'
+export const pageTitleCls = `mb-4 ${pageHeaderTitleCls}`
+// "Open all N ↗" next to a folder's title.
+export const openAllButtonCls =
+  'cursor-pointer border border-teal-line px-3 py-1.5 text-[13px] whitespace-nowrap text-teal-light hover:bg-teal-dark'
 export const mutedTextCls = 'text-muted'
 export const textLinkCls = 'text-teal-light underline hover:text-fg-bright'
 
@@ -114,10 +137,6 @@ export const statGroupTitleCls =
   'flex h-9 min-w-0 flex-1 items-center border-b border-line-hover px-2 font-semibold'
 
 // Template cards
-// Each folder starts with a line above it, so the folders stand apart.
-export const folderSectionCls = 'mt-6 border-t border-line pt-3'
-export const folderTitleCls =
-  'mb-2 flex items-center gap-2 font-heading text-xl font-semibold text-gold-dim'
 // The pencil after a folder name, and the box that replaces the name while renaming.
 export const folderRenameButtonCls =
   'flex size-7 cursor-pointer items-center justify-center text-faint hover:bg-hover hover:text-teal-light'
@@ -169,8 +188,7 @@ export const filterBarCls = 'mb-4 flex flex-wrap items-end gap-4'
 // A fixed width, so the box doesn't grow and shrink with the chosen option.
 export const filterSelectCls = `${selectCls} w-48`
 
-// Tag filter chips
-export const chipListCls = 'mb-2 flex flex-wrap gap-2'
+// Tag chips
 // The tags to pick from in the template form: about four rows, then it scrolls.
 export const tagChoiceListCls = 'mb-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto'
 export const chipCls =

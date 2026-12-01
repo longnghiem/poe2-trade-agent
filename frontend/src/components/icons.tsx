@@ -75,14 +75,3 @@ export function SlidersIcon() {
     </Icon>
   )
 }
-
-/** A box with an arrow out of its corner, twice, for opening all templates of a folder. */
-export function OpenAllIcon() {
-  return (
-    <Icon>
-      <path d="M14 4h6v6" />
-      <path d="M20 4l-9 9" />
-      <path d="M17 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5" />
-    </Icon>
-  )
-}
