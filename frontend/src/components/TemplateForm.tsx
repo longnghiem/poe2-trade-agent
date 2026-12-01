@@ -1,8 +1,7 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type StatGroup, type TradeSearch, tradeSearchSchema } from '../api/schemas'
+import { type StatGroup, type TradeSearch } from '../api/schemas'
 import type { TemplateIn } from '../api/templates'
-import { useHiddenSection } from '../hooks/useHiddenSection'
 import { useTemplates } from '../hooks/useTemplates'
 import { saveLastFolder } from '../lib/lastFolder'
 import {
@@ -12,31 +11,35 @@ import {
   STATUS_OPTIONS,
 } from '../lib/tradeOptions'
 import {
-  checkboxLabelCls,
-  chipActiveCls,
-  chipCls,
-  folderCountCls,
-  folderToggleCls,
-  formActionsCls,
-  formRowCls,
-  hintTextCls,
+  bottomBarCls,
+  bottomBarHintCls,
+  breadcrumbCls,
+  breadcrumbLinkCls,
+  editorColumnsCls,
+  editorHeaderCls,
+  editorSectionCls,
+  editorTitleBlockCls,
   inputCls,
   labelCls,
+  pageHeaderTitleCls,
+  priceRowCls,
+  publicCheckboxCls,
   secondaryButtonCls,
-  sectionTitleCls,
+  sectionHeadingCls,
+  segmentActiveCls,
+  segmentCls,
+  segmentGroupCls,
   selectCls,
   statGroupListCls,
   statusErrorTextCls,
   submitButtonCls,
-  tagChoiceListCls,
-  templateColumnsCls,
-  templateFieldsCls,
-  templateFooterCls,
   templateFormCls,
+  unsavedTextCls,
 } from '../styles'
 import { ImportTradeUrl } from './ImportTradeUrl'
 import { ItemFilterGroup } from './ItemFilterGroup'
 import { StatGroupEditor } from './StatGroupEditor'
+import { TagInput } from './TagInput'
 
 interface TemplateFormProps {
   /** The values the form starts with; a later change doesn't reach the form. */
@@ -62,26 +65,18 @@ function uniqueSorted(texts: string[]): string[] {
   return [...new Set(texts)].sort((a, b) => a.localeCompare(b))
 }
 
-/** Splits "leveling, boots" into `['leveling', 'boots']`: no spaces around a tag, no empty or repeated tags. */
-function parseTags(text: string): string[] {
-  const tags = text.split(',').map((tag) => tag.trim())
-  return [...new Set(tags.filter((tag) => tag !== ''))]
-}
-
 /**
- * The form for a template: the {@link ImportTradeUrl} box on top; its name, folder, tags, search settings and
- * {@link ItemFilterGroup}s on the left; its stat groups on the right; and the public checkbox and buttons below both.
+ * The form for a template: a header with the breadcrumb, the name as title and the {@link ImportTradeUrl} box; on the
+ * left the template's name, folder and {@link TagInput}, the item category, the {@link ItemFilterGroup}s, and the
+ * listing status and price; on the right its stat groups; and a bar at the bottom of the window with Public,
+ * "Unsaved changes" and the buttons.
  */
 export function TemplateForm({ initialValues, onSubmit, isPending, error }: TemplateFormProps) {
   const [name, setName] = useState(initialValues.name)
   const [folder, setFolder] = useState(initialValues.folder ?? '')
   // True after picking "+ New folder…": the folder name is typed in a text box.
   const [isNewFolder, setIsNewFolder] = useState(false)
-  // Tags picked from the chips, and new tags typed in the box.
-  const [selectedTags, setSelectedTags] = useState(initialValues.tags)
-  const [tagsText, setTagsText] = useState('')
-  // Clicking "Tags" hides the tag fields; the picked tags are kept and saved.
-  const [areTagsHidden, toggleTags] = useHiddenSection('tags')
+  const [tags, setTags] = useState(initialValues.tags)
   const [category, setCategory] = useState(initialValues.category ?? '')
   const [statusOption, setStatusOption] = useState(initialValues.status_option)
   const [maxPrice, setMaxPrice] = useState(initialValues.max_price?.toString() ?? '')
@@ -92,12 +87,9 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   // Your folders and tags, to pick from.
   const { data: templates = [] } = useTemplates()
   const existingFolders = uniqueSorted(templates.flatMap((t) => (t.folder ? [t.folder] : [])))
-  const tagChoices = uniqueSorted([...templates.flatMap((t) => t.tags), ...selectedTags])
+  const tagSuggestions = uniqueSorted(templates.flatMap((t) => t.tags))
   // A folder that isn't one of yours yet, e.g. remembered from a template since deleted, is shown in the text box.
   const showFolderInput = isNewFolder || (folder !== '' && !existingFolders.includes(folder))
-
-  const toggleTag = (tag: string) =>
-    setSelectedTags((tags) => (tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag]))
 
   // Armour values only for armour, DPS only for weapons. A hidden filter keeps its value, in case the category changes back.
   const shownFilterGroups = itemFilterGroupsFor(category)
@@ -112,45 +104,74 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
     setStatGroups(groupsOrEmpty(search.stat_groups))
   }
 
+  /** What Save sends: the form's values, with empty fields as null, which the backend reads as "not set". */
+  const toTemplateIn = (): TemplateIn => ({
+    name: name.trim(),
+    folder: folder.trim() || null,
+    tags,
+    category: category || null,
+    // A group without mods doesn't filter anything, so it isn't saved.
+    stat_groups: statGroups.filter((group) => group.mod_filters.length > 0),
+    status_option: statusOption,
+    max_price: maxPrice === '' ? null : Number(maxPrice),
+    price_currency: priceCurrency || null,
+    // Only the shown filters: a hidden one, e.g. armour on a ring, would still filter the search. Emptied boxes
+    // aren't sent either, so clearing a number you typed counts as no change.
+    item_filters: Object.fromEntries(
+      shownFilterGroups.map((group) => [
+        group.id,
+        Object.fromEntries(
+          group.filters.flatMap((filter) => {
+            const value = itemFilters[group.id]?.[filter.id]
+            return value && (value.min !== null || value.max !== null) ? [[filter.id, value]] : []
+          }),
+        ),
+      ]),
+    ),
+    is_public: isPublic,
+    // Not in the form: the star on My templates sets it, and saving keeps it.
+    is_favorite: initialValues.is_favorite,
+  })
+
+  // What Save would have sent when the form opened; anything else is an unsaved change, also after an import.
+  const [savedSnapshot] = useState(() => JSON.stringify(toTemplateIn()))
+  const isDirty = JSON.stringify(toTemplateIn()) !== savedSnapshot
+
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const savedFolder = folder.trim() || null
+    const data = toTemplateIn()
     // A new template starts in the folder of the last saved one.
-    saveLastFolder(savedFolder)
-    // Empty fields are sent as null, which the backend reads as "not set".
-    onSubmit({
-      name: name.trim(),
-      folder: savedFolder,
-      tags: [...new Set([...selectedTags, ...parseTags(tagsText)])],
-      category: category || null,
-      // A group without mods doesn't filter anything, so it isn't saved.
-      stat_groups: statGroups.filter((group) => group.mod_filters.length > 0),
-      status_option: statusOption,
-      max_price: maxPrice === '' ? null : Number(maxPrice),
-      price_currency: priceCurrency || null,
-      // Only the shown filters: a hidden one, e.g. armour on a ring, would still filter the search.
-      item_filters: Object.fromEntries(
-        shownFilterGroups.map((group) => [
-          group.id,
-          Object.fromEntries(
-            group.filters.flatMap((filter) => {
-              const value = itemFilters[group.id]?.[filter.id]
-              return value ? [[filter.id, value]] : []
-            }),
-          ),
-        ]),
-      ),
-      is_public: isPublic,
-      // Not in the form: the star on My templates sets it, and saving keeps it.
-      is_favorite: initialValues.is_favorite,
-    })
+    saveLastFolder(data.folder)
+    onSubmit(data)
   }
 
   return (
     <form className={templateFormCls} onSubmit={handleSubmit}>
-      <ImportTradeUrl onImported={applySearch} />
-      <div className={templateColumnsCls}>
-        <div className={templateFieldsCls}>
+      <div className={editorHeaderCls}>
+        <div className={editorTitleBlockCls}>
+          <span className={breadcrumbCls}>
+            <Link className={breadcrumbLinkCls} to="/">
+              My templates
+            </Link>
+            {folder.trim() !== '' && (
+              <>
+                {' / '}
+                <Link
+                  className={breadcrumbLinkCls}
+                  to={`/?${new URLSearchParams({ folder: folder.trim() })}`}
+                >
+                  {folder.trim()}
+                </Link>
+              </>
+            )}
+          </span>
+          <h2 className={pageHeaderTitleCls}>{name.trim() || 'New template'}</h2>
+        </div>
+        <ImportTradeUrl onImported={applySearch} />
+      </div>
+      <div className={editorColumnsCls}>
+        <div className={editorSectionCls}>
+          <h3 className={sectionHeadingCls}>Template</h3>
           <label className={labelCls}>
             Name
             <input
@@ -192,48 +213,10 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             )}
           </label>
           <div className={labelCls}>
-            <button
-              type="button"
-              className={folderToggleCls}
-              aria-expanded={!areTagsHidden}
-              onClick={toggleTags}
-            >
-              <span aria-hidden="true">{areTagsHidden ? '▸' : '▾'}</span>
-              Tags
-              {areTagsHidden && selectedTags.length > 0 && (
-                <span className={folderCountCls}>{selectedTags.length}</span>
-              )}
-            </button>
-            {!areTagsHidden && (
-              <>
-                {tagChoices.length > 0 && (
-                  <div className={tagChoiceListCls}>
-                    {tagChoices.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        aria-pressed={selectedTags.includes(tag)}
-                        className={selectedTags.includes(tag) ? chipActiveCls : chipCls}
-                        onClick={() => toggleTag(tag)}
-                      >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <input
-                  className={inputCls}
-                  aria-label="New tags"
-                  value={tagsText}
-                  onChange={(e) => setTagsText(e.target.value)}
-                  placeholder="New tags, e.g. leveling, cheap"
-                />
-                <span className={hintTextCls}>
-                  Click a tag to add or remove it. Separate new tags with commas.
-                </span>
-              </>
-            )}
+            Tags
+            <TagInput tags={tags} suggestions={tagSuggestions} onChange={setTags} />
           </div>
+          <h3 className={sectionHeadingCls}>Search</h3>
           <label className={labelCls}>
             Item category
             <select
@@ -257,23 +240,25 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
               onChange={(values) => setItemFilters((old) => ({ ...old, [group.id]: values }))}
             />
           ))}
-          <label className={labelCls}>
+          <h3 className={sectionHeadingCls}>Listing</h3>
+          <div className={labelCls}>
             Listing status
-            <select
-              className={selectCls}
-              value={statusOption}
-              onChange={(e) =>
-                setStatusOption(tradeSearchSchema.shape.status_option.parse(e.target.value))
-              }
-            >
+            <div className={segmentGroupCls} role="group" aria-label="Listing status">
               {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+                <button
+                  key={option.value}
+                  type="button"
+                  className={option.value === statusOption ? segmentActiveCls : segmentCls}
+                  aria-pressed={option.value === statusOption}
+                  title={option.label}
+                  onClick={() => setStatusOption(option.value)}
+                >
+                  {option.shortLabel}
+                </button>
               ))}
-            </select>
-          </label>
-          <div className={formRowCls}>
+            </div>
+          </div>
+          <div className={priceRowCls}>
             <label className={labelCls}>
               Max price
               <input
@@ -301,8 +286,8 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             </label>
           </div>
         </div>
-        <fieldset className={statGroupListCls}>
-          <legend className={sectionTitleCls}>Stat filters</legend>
+        <div className={statGroupListCls}>
+          <h3 className={sectionHeadingCls}>Stat filters</h3>
           {/* Groups have no id; the position is their key. */}
           {statGroups.map((group, index) => (
             <StatGroupEditor
@@ -321,27 +306,31 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
           >
             Add stat group
           </button>
-        </fieldset>
+        </div>
       </div>
-      <div className={templateFooterCls}>
-        <label className={checkboxLabelCls}>
+      <div className={bottomBarCls}>
+        <label className={publicCheckboxCls}>
           <input
             type="checkbox"
             checked={isPublic}
             onChange={(e) => setIsPublic(e.target.checked)}
           />
-          Public
+          Public in Library
         </label>
-        <p className={hintTextCls}>Everyone using the app can see and copy public templates.</p>
-        {error && <p className={statusErrorTextCls}>{error.message}</p>}
-        <div className={formActionsCls}>
-          <button className={submitButtonCls} type="submit" disabled={isPending}>
-            Save
-          </button>
-          <Link className={secondaryButtonCls} to="/">
-            Cancel
-          </Link>
-        </div>
+        <p className={bottomBarHintCls}>
+          {error ? (
+            <span className={statusErrorTextCls}>{error.message}</span>
+          ) : (
+            'Everyone using the app can see and copy public templates.'
+          )}
+        </p>
+        {isDirty && <span className={unsavedTextCls}>Unsaved changes</span>}
+        <Link className={secondaryButtonCls} to="/">
+          Cancel
+        </Link>
+        <button className={submitButtonCls} type="submit" disabled={isPending}>
+          Save template
+        </button>
       </div>
     </form>
   )

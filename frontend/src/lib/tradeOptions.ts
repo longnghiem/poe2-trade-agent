@@ -47,11 +47,14 @@ export const CATEGORY_OPTIONS: Option[] = [
   { value: 'map.tablet', label: 'Tablet' },
 ]
 
-/** Which sellers to show on the trade site, as it labels them; the values must match `StatusOption` in backend/app/models/trade.py. */
-export const STATUS_OPTIONS: Option<TradeSearch['status_option']>[] = [
-  { value: 'available', label: 'Instant Buyout and In Person' },
-  { value: 'securable', label: 'Instant Buyout' },
-  { value: 'any', label: 'Any' },
+/**
+ * Which sellers to show on the trade site, as it labels them, and a short label for the editor's buttons; the values
+ * must match `StatusOption` in backend/app/models/trade.py.
+ */
+export const STATUS_OPTIONS: (Option<TradeSearch['status_option']> & { shortLabel: string })[] = [
+  { value: 'securable', label: 'Instant Buyout', shortLabel: 'Instant' },
+  { value: 'available', label: 'Instant Buyout and In Person', shortLabel: 'Instant + in person' },
+  { value: 'any', label: 'Any', shortLabel: 'Any' },
 ]
 
 /** The kinds of stat group, named as on the trade site; the values must match `StatGroupType` in backend/app/models/trade.py. */

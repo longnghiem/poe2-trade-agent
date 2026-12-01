@@ -1,5 +1,8 @@
 // Sidebar layout: the sidebar on the left of the page on wide screens, on top of it on narrow ones.
-export const appShellCls = 'grid min-h-screen bg-page text-fg lg:grid-cols-[260px_minmax(0,1fr)]'
+// At most 1440px wide and centered; on wider screens the backdrop shows on both sides, past a line.
+const frameCls =
+  'mx-auto w-full max-w-[1440px] bg-page text-fg min-[1440px]:border-x min-[1440px]:border-line'
+export const appShellCls = `${frameCls} grid min-h-screen lg:grid-cols-[260px_minmax(0,1fr)]`
 // Stays in view while the page scrolls, so the league and Log out are always at the bottom of the window.
 export const sidebarCls =
   'flex flex-col gap-7 border-b border-line bg-sidebar px-[18px] py-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0'
@@ -24,7 +27,7 @@ export const textButtonCls = 'cursor-pointer text-faint hover:text-fg'
 export const mainColumnCls = 'flex min-w-0 flex-col'
 export const mainCls = 'flex-1 px-4 py-6 lg:px-9 lg:py-7'
 // Logged out: no sidebar, the app name above one centered column.
-export const authShellCls = 'flex min-h-screen flex-col bg-page text-fg'
+export const authShellCls = `${frameCls} flex min-h-screen flex-col`
 export const authHeaderCls = 'mx-auto w-full max-w-md px-2 pt-10'
 export const authMainCls = 'mx-auto w-full max-w-md flex-1 px-4 py-8'
 
@@ -78,23 +81,66 @@ export const secondaryButtonCls =
 
 // Template form
 export const templateFormCls = 'flex flex-col gap-6'
+// The header: the breadcrumb and the name as title on the left, the import box on the right.
+export const editorHeaderCls = 'flex flex-wrap items-end gap-4'
+export const editorTitleBlockCls = 'flex min-w-0 flex-1 flex-col gap-1'
+export const breadcrumbCls = 'text-[13px] tracking-[.06em] text-faint uppercase'
+export const breadcrumbLinkCls = 'hover:text-fg'
 // Two columns on wider screens: the template's fields on the left, its stat filters on the right.
-export const templateColumnsCls = 'grid gap-8 md:grid-cols-[20rem_1fr]'
-export const templateFieldsCls = 'flex flex-col gap-4'
-// Below both columns, after a line: the public checkbox and the save and cancel buttons.
-export const templateFooterCls = 'flex flex-col gap-4 border-t border-line pt-6'
-// A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
-export const formRowCls = 'grid grid-cols-[5rem_1fr] gap-4'
-export const checkboxLabelCls = 'flex items-center gap-2 text-sm'
+export const editorColumnsCls = 'grid items-start gap-7 lg:grid-cols-[340px_minmax(0,1fr)]'
+export const editorSectionCls = 'flex flex-col gap-3.5'
+// "Template", "Search", "Listing", "Stat filters": a title with a line under it.
+export const sectionHeadingCls =
+  'mt-2 border-b border-line pb-1.5 font-heading text-lg font-semibold text-gold-dim first:mt-0'
 export const hintTextCls = 'text-xs text-faint'
-// The "Import from a trade site link" box above both columns.
-export const importBoxCls = 'flex flex-col gap-1 text-sm'
-export const importRowCls = 'flex gap-2'
+// The import box: the link and the Import button inside one border; its messages below it.
+export const importCls = 'flex w-full flex-col gap-1 lg:w-[440px]'
+export const importBoxCls =
+  'flex items-center gap-2.5 border border-line-strong bg-field py-2 pr-2.5 pl-3.5 focus-within:border-teal'
+export const importButtonCls =
+  'cursor-pointer border border-teal-line px-3 py-1.5 text-[13px] text-teal-light hover:bg-teal-dark disabled:cursor-default disabled:opacity-50'
+// A text box without its own border, inside a bordered box (the import box).
+export const inputBareCls =
+  'min-w-0 flex-1 bg-transparent text-sm text-gold placeholder:text-faint focus:outline-none'
 export const warningTextCls = 'text-sm text-gold-dim'
 export const formActionsCls = 'flex items-center gap-2'
+// The tags: teal chips with an ×, then the box for a new tag, all inside one border.
+export const tagInputBoxCls =
+  'flex flex-wrap items-center gap-1.5 border border-line-strong bg-field px-2 py-1.5 focus-within:border-teal'
+export const tagChipCls = 'flex items-center gap-1 bg-teal px-2 py-0.5 text-[13px] text-sidebar'
+export const tagChipRemoveCls = 'cursor-pointer leading-none hover:text-fg-bright'
+export const tagTextInputCls =
+  'min-w-24 flex-1 bg-transparent py-0.5 text-sm text-gold placeholder:text-faint focus:outline-none'
+// Listing status as three buttons in one box; the picked one is teal.
+export const segmentGroupCls = 'flex border border-line-strong'
+// Each button as wide as its text plus an equal share of the rest, so "Instant + in person" stays on one line.
+export const segmentCls =
+  'flex-auto cursor-pointer px-2 py-2 text-center text-[13px] whitespace-nowrap text-muted hover:text-fg'
+export const segmentActiveCls =
+  'flex-auto cursor-pointer bg-teal-dark px-2 py-2 text-center text-[13px] whitespace-nowrap text-teal-light'
+// A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
+export const priceRowCls = 'grid grid-cols-[90px_minmax(0,1fr)] gap-2'
+// An item filter group: its title (click: hide or show) with MIN and MAX over the boxes, then a row per filter.
+export const itemGroupCls = 'flex flex-col gap-1.5'
+export const itemGroupHeaderCls = 'flex items-baseline justify-between border-b border-line pb-1.5'
+export const itemGroupToggleCls =
+  'flex cursor-pointer items-center gap-2 font-heading text-lg font-semibold text-gold-dim hover:text-gold'
+export const minMaxLabelsCls = 'flex gap-1.5'
+export const minMaxLabelCls = 'w-[58px] text-center text-[11px] tracking-[.1em] text-faint'
+export const itemFilterRowCls = 'flex items-center gap-1.5 text-sm text-fg-soft'
+export const itemFilterLabelCls = 'min-w-0 flex-1'
+export const itemNumberInputCls =
+  'h-8 w-[58px] shrink-0 border border-line-strong bg-field px-1 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+// The bar at the bottom of the window while the form scrolls, across the whole page column.
+export const bottomBarCls =
+  'sticky bottom-0 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-sidebar px-4 py-3.5 lg:-mx-9 lg:px-9'
+export const publicCheckboxCls =
+  'flex cursor-pointer items-center gap-2 text-sm text-fg accent-teal'
+export const bottomBarHintCls = 'min-w-0 flex-1 text-[13px] text-faint'
+export const unsavedTextCls = 'text-[13px] text-gold-dim'
 
 // Stat groups and mod filters, laid out like the trade site: fixed-width cells line up in columns
-// min-w-0: a fieldset is at least as wide as its content, which would push its grid column wider.
+// min-w-0: a grid column is at least as wide as its content, which would push the page wider.
 export const statGroupListCls = 'flex min-w-0 flex-col gap-4'
 export const sectionTitleCls = 'mb-1 font-heading text-lg font-semibold text-gold-dim'
 export const statGroupCls = 'flex flex-col gap-1 [font-variant-caps:small-caps]'
@@ -142,8 +188,6 @@ export const folderRenameButtonCls =
   'flex size-7 cursor-pointer items-center justify-center text-faint hover:bg-hover hover:text-teal-light'
 export const folderNameInputCls =
   'border border-teal bg-field px-2 py-0.5 font-sans text-base font-normal text-gold focus:outline-none'
-// The folder name as a button that shows or hides the folder's templates.
-export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:text-gold'
 // How many templates the folder has, after its name.
 export const folderCountCls =
   'rounded-full border border-teal-line px-2 font-mono text-xs font-normal text-teal-light'
@@ -214,10 +258,3 @@ export const pageTitleBlockCls = 'flex flex-1 flex-col gap-0.5'
 export const pageSubtitleCls = 'text-sm text-muted'
 export const librarySearchCls =
   'w-60 border border-line-strong bg-field px-3 py-2 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
-
-// Tag chips
-// The tags to pick from in the template form: about four rows, then it scrolls.
-export const tagChoiceListCls = 'mb-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto'
-export const chipCls =
-  'border border-line-strong px-3 py-1 text-sm text-fg-soft hover:bg-hover hover:text-fg'
-export const chipActiveCls = 'border border-teal bg-teal px-3 py-1 text-sm text-sidebar'

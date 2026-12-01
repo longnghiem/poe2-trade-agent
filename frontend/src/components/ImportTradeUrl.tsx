@@ -1,11 +1,11 @@
-import { type KeyboardEvent, useId, useState } from 'react'
+import { type KeyboardEvent, useState } from 'react'
 import type { TradeSearch } from '../api/schemas'
 import { useParseTradeUrl } from '../hooks/useTradeLinks'
 import {
   importBoxCls,
-  importRowCls,
-  inputCls,
-  secondaryButtonCls,
+  importButtonCls,
+  importCls,
+  inputBareCls,
   statusErrorTextCls,
   warningTextCls,
 } from '../styles'
@@ -19,7 +19,6 @@ interface ImportTradeUrlProps {
 export function ImportTradeUrl({ onImported }: ImportTradeUrlProps) {
   const [url, setUrl] = useState('')
   const parseMutation = useParseTradeUrl()
-  const inputId = useId()
   const skipped = parseMutation.data?.skipped ?? []
 
   const importUrl = () =>
@@ -34,19 +33,18 @@ export function ImportTradeUrl({ onImported }: ImportTradeUrlProps) {
   }
 
   return (
-    <div className={importBoxCls}>
-      <label htmlFor={inputId}>Import from a trade site link</label>
-      <div className={importRowCls}>
+    <div className={importCls}>
+      <div className={importBoxCls}>
         <input
-          id={inputId}
-          className={`${inputCls} flex-1`}
+          className={inputBareCls}
+          aria-label="Import from a trade site link"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="https://www.pathofexile.com/trade2/search/poe2/..."
+          placeholder="Paste a trade link to import…"
         />
         <button
-          className={secondaryButtonCls}
+          className={importButtonCls}
           type="button"
           disabled={url.trim() === '' || parseMutation.isPending}
           onClick={importUrl}

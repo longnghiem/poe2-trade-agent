@@ -4,7 +4,7 @@ import type { TemplateIn } from '../api/templates'
 import { TemplateForm } from '../components/TemplateForm'
 import { useCreateTemplate, useTemplate, useUpdateTemplate } from '../hooks/useTemplates'
 import { loadLastFolder } from '../lib/lastFolder'
-import { mutedTextCls, pageTitleCls, statusErrorTextCls } from '../styles'
+import { mutedTextCls, statusErrorTextCls } from '../styles'
 
 /** The values a new template starts with. */
 const EMPTY_TEMPLATE: TemplateIn = {
@@ -23,13 +23,9 @@ const EMPTY_TEMPLATE: TemplateIn = {
 
 export function TemplateEditorPage() {
   // Set on /templates/:id/edit; missing on /templates/new.
+  // The form shows the title: the template's name, or "New template".
   const { id } = useParams()
-  return (
-    <>
-      <h2 className={pageTitleCls}>{id ? 'Edit template' : 'New template'}</h2>
-      {id ? <EditTemplate id={id} /> : <NewTemplate />}
-    </>
-  )
+  return id ? <EditTemplate id={id} /> : <NewTemplate />
 }
 
 /** The empty form; saving creates the template and goes back to the list. */

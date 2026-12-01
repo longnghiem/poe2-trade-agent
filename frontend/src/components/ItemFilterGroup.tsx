@@ -2,13 +2,15 @@ import type { FilterValue } from '../api/schemas'
 import { useHiddenSection } from '../hooks/useHiddenSection'
 import type { ItemFilterGroupOption } from '../lib/tradeOptions'
 import {
-  filterLabelCls,
   folderCountCls,
-  folderToggleCls,
-  filterListCls,
-  filterRowCls,
-  sectionTitleCls,
-  statGroupCls,
+  itemFilterLabelCls,
+  itemFilterRowCls,
+  itemGroupCls,
+  itemGroupHeaderCls,
+  itemGroupToggleCls,
+  itemNumberInputCls,
+  minMaxLabelCls,
+  minMaxLabelsCls,
 } from '../styles'
 import { NumberInput } from './NumberInput'
 
@@ -34,11 +36,11 @@ export function ItemFilterGroup({ group, values, onChange }: ItemFilterGroupProp
   }).length
 
   return (
-    <fieldset className={statGroupCls}>
-      <legend className={sectionTitleCls}>
+    <section className={itemGroupCls}>
+      <div className={itemGroupHeaderCls}>
         <button
           type="button"
-          className={folderToggleCls}
+          className={itemGroupToggleCls}
           aria-expanded={!isHidden}
           onClick={toggle}
         >
@@ -46,30 +48,36 @@ export function ItemFilterGroup({ group, values, onChange }: ItemFilterGroupProp
           {group.title}
           {isHidden && setCount > 0 && <span className={folderCountCls}>{setCount}</span>}
         </button>
-      </legend>
-      {!isHidden && (
-        <ul className={filterListCls}>
-          {group.filters.map((filter) => {
-            const value = values[filter.id] ?? NO_VALUE
-            const setValue = (changed: FilterValue) => onChange({ ...values, [filter.id]: changed })
-            return (
-              <li key={filter.id} className={filterRowCls}>
-                <span className={filterLabelCls}>{filter.label}</span>
-                <NumberInput
-                  label="Min"
-                  value={value.min}
-                  onChange={(min) => setValue({ ...value, min })}
-                />
-                <NumberInput
-                  label="Max"
-                  value={value.max}
-                  onChange={(max) => setValue({ ...value, max })}
-                />
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </fieldset>
+        {/* Above the min and max boxes of the rows. */}
+        {!isHidden && (
+          <span className={minMaxLabelsCls} aria-hidden="true">
+            <span className={minMaxLabelCls}>MIN</span>
+            <span className={minMaxLabelCls}>MAX</span>
+          </span>
+        )}
+      </div>
+      {!isHidden &&
+        group.filters.map((filter) => {
+          const value = values[filter.id] ?? NO_VALUE
+          const setValue = (changed: FilterValue) => onChange({ ...values, [filter.id]: changed })
+          return (
+            <div key={filter.id} className={itemFilterRowCls}>
+              <span className={itemFilterLabelCls}>{filter.label}</span>
+              <NumberInput
+                label="Min"
+                value={value.min}
+                onChange={(min) => setValue({ ...value, min })}
+                className={itemNumberInputCls}
+              />
+              <NumberInput
+                label="Max"
+                value={value.max}
+                onChange={(max) => setValue({ ...value, max })}
+                className={itemNumberInputCls}
+              />
+            </div>
+          )
+        })}
+    </section>
   )
 }
