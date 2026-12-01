@@ -1,21 +1,32 @@
-// Page layout
-export const pageCls = 'flex min-h-screen flex-col bg-page text-fg'
-export const headerCls = 'border-b border-line bg-sidebar'
-export const headerInnerCls = 'mx-auto flex max-w-5xl items-center gap-6 px-4 py-3'
-export const headerTitleCls = 'font-heading text-[22px] font-bold text-gold'
-// The app name links to the landing page (My templates, or the login page when logged out).
-export const headerTitleLinkCls = 'hover:text-gold-light'
-// The league picker next to the username; smaller than the form fields.
-export const headerSelectCls =
-  'w-48 border border-line-strong bg-field px-2 py-1 text-sm text-fg focus:border-teal focus:outline-none'
-export const headerInputCls =
-  'w-48 border border-line-strong bg-field px-2 py-1 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
-export const mainCls = 'mx-auto w-full max-w-5xl flex-1 px-4 py-6'
-
-// Header nav
-export const navCls = 'flex flex-1 gap-4'
-export const navLinkInactiveCls = 'text-muted hover:text-fg'
-export const navLinkActiveCls = 'text-teal-light'
+// Sidebar layout: the sidebar on the left of the page on wide screens, on top of it on narrow ones.
+export const appShellCls = 'grid min-h-screen bg-page text-fg lg:grid-cols-[260px_minmax(0,1fr)]'
+// Stays in view while the page scrolls, so the league and Log out are always at the bottom of the window.
+export const sidebarCls =
+  'flex flex-col gap-7 border-b border-line bg-sidebar px-[18px] py-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0'
+export const brandCls = 'flex flex-col gap-0.5 px-2'
+export const brandNameCls =
+  'font-heading text-[22px] leading-none font-bold tracking-[.02em] whitespace-nowrap text-gold hover:text-gold-light'
+export const brandTaglineCls = 'text-xs tracking-[.1em] text-faint uppercase'
+export const sideNavCls = 'flex flex-col gap-0.5'
+export const sideNavLinkCls =
+  'border-l-2 border-transparent px-2.5 py-2 text-[15px] text-muted hover:text-fg'
+export const sideNavLinkActiveCls =
+  'border-l-2 border-teal bg-active px-2.5 py-2 text-[15px] text-fg'
+// The league picker and the user, after a line at the bottom of the sidebar.
+export const sidebarBottomCls = 'mt-auto flex flex-col gap-2.5 border-t border-line px-2.5 pt-3.5'
+export const sidebarSelectCls =
+  'w-full border border-line-strong bg-field px-2.5 py-1.5 text-sm text-fg focus:border-teal focus:outline-none'
+export const sidebarInputCls =
+  'w-full border border-line-strong bg-field px-2.5 py-1.5 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+export const userRowCls = 'flex items-center justify-between gap-2 text-sm text-muted'
+// A button that looks like plain text, e.g. Log out.
+export const textButtonCls = 'cursor-pointer text-faint hover:text-fg'
+export const mainColumnCls = 'flex min-w-0 flex-col'
+export const mainCls = 'flex-1 px-4 py-6 lg:px-9 lg:py-7'
+// Logged out: no sidebar, the app name above one centered column.
+export const authShellCls = 'flex min-h-screen flex-col bg-page text-fg'
+export const authHeaderCls = 'mx-auto w-full max-w-md px-2 pt-10'
+export const authMainCls = 'mx-auto w-full max-w-md flex-1 px-4 py-8'
 
 // Footer
 export const footerCls = 'border-t border-line px-4 py-3 text-center text-xs text-faint'
