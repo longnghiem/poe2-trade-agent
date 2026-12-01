@@ -1,12 +1,6 @@
 import type { ModFilter } from '../api/schemas'
 import { sourceLabel } from '../lib/tradeOptions'
-import {
-  cellSpacerCls,
-  filterLabelCls,
-  filterRowCls,
-  filterSourceCls,
-  removeButtonCls,
-} from '../styles'
+import { cellSpacerCls, removeButtonCls, statRowCls, statSourceCls, statTextCls } from '../styles'
 import { NumberInput } from './NumberInput'
 
 interface FilterRowProps {
@@ -18,7 +12,7 @@ interface FilterRowProps {
   onRemove?: () => void
 }
 
-/** One mod in a stat group, as a row like on the trade site: its text and source, then the weight, min and max boxes and a remove button. */
+/** One mod in a stat group, as a row: its source, its text, then the weight, min and max boxes and a remove button. */
 export function FilterRow({ modFilter, showWeight, onChange, onRemove }: FilterRowProps) {
   // The source is the start of the id, e.g. "pseudo" in "pseudo.pseudo_total_life".
   const source = modFilter.stat_id.split('.')[0]
@@ -26,11 +20,9 @@ export function FilterRow({ modFilter, showWeight, onChange, onRemove }: FilterR
   const hasValue = modFilter.label.includes('#')
 
   return (
-    <li className={filterRowCls}>
-      <span className={filterLabelCls}>
-        {modFilter.label}
-        <span className={filterSourceCls}>{sourceLabel(source)}</span>
-      </span>
+    <li className={statRowCls}>
+      <span className={statSourceCls}>{sourceLabel(source)}</span>
+      <span className={statTextCls}>{modFilter.label}</span>
       {showWeight && (
         <NumberInput
           label="Weight"

@@ -1,21 +1,27 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
 import type { StatGroup, Template, TradeSearch } from '../api/schemas'
 import { useOpenOnTrade } from '../hooks/useTradeLinks'
-import { currencyLabel, itemFilterGroupsFor, statGroupTypeLabel } from '../lib/tradeOptions'
+import {
+  currencyLabel,
+  itemFilterGroupsFor,
+  statGroupTypeHint,
+  statGroupTypeLabel,
+} from '../lib/tradeOptions'
 import {
   dialogCls,
   dialogFormCls,
   dialogTitleCls,
   filterLabelCls,
-  filterListCls,
   filterRowCls,
   formActionsCls,
   hintTextCls,
   secondaryButtonCls,
   sectionTitleCls,
-  statGroupCls,
-  statGroupHeaderCls,
+  statGroupBarCls,
+  statGroupBoxCls,
+  statGroupHintCls,
   statGroupTitleCls,
+  statRowListEndCls,
   statusErrorTextCls,
   submitButtonCls,
 } from '../styles'
@@ -37,9 +43,10 @@ interface OpenStatGroupProps {
 /** A stat group whose numbers can be changed; its type and mods stay as the template has them. */
 function OpenStatGroup({ group, onChange }: OpenStatGroupProps) {
   return (
-    <div className={statGroupCls}>
-      <div className={statGroupHeaderCls}>
+    <div className={statGroupBoxCls}>
+      <div className={statGroupBarCls}>
         <span className={statGroupTitleCls}>{statGroupTypeLabel(group.type)}</span>
+        <span className={statGroupHintCls}>{statGroupTypeHint(group.type)}</span>
         {group.type !== 'and' && (
           <>
             <NumberInput
@@ -55,7 +62,7 @@ function OpenStatGroup({ group, onChange }: OpenStatGroupProps) {
           </>
         )}
       </div>
-      <ul className={filterListCls}>
+      <ul className={statRowListEndCls}>
         {group.mod_filters.map((modFilter, index) => (
           <FilterRow
             key={modFilter.stat_id}

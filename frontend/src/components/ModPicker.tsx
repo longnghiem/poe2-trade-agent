@@ -97,7 +97,7 @@ export function ModPicker({ addedStatIds, onAdd }: ModPickerProps) {
         }}
         onKeyDown={handleKeyDown}
         onFocus={() => setIsOpen(true)}
-        placeholder="+ Add Stat Filter"
+        placeholder="+ Add stat filter"
       />
       {isSearching && (error || mods) && (
         <div className={modDropdownCls}>

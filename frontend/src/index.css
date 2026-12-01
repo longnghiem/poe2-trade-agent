@@ -32,6 +32,11 @@
   --color-gold-light: #e7d6ae;
   --color-danger: #e08a7a;
   --color-danger-bg: #2a1816;
+  /* The editor's stat group boxes: the box, its header bar, the lines between rows, a row under the mouse. */
+  --color-box: #0f1416;
+  --color-box-bar: #131a1d;
+  --color-box-line: #161d20;
+  --color-box-hover: #121a1d;
   /* Around the app's frame on wide screens: a dark teal, between the page and teal-dark. */
   --color-backdrop: #122123;
 
@@ -83,7 +88,10 @@
     border: 1px solid var(--color-line-strong);
     background-color: var(--color-field);
   }
+  /* Room around each choice in the list, and between the ✓ of the picked one and its text. */
   option {
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
     color: var(--color-fg);
   }
   option:hover,

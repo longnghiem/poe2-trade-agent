@@ -11,6 +11,7 @@ import {
   STATUS_OPTIONS,
 } from '../lib/tradeOptions'
 import {
+  addStatGroupCls,
   bottomBarCls,
   bottomBarHintCls,
   breadcrumbCls,
@@ -300,11 +301,11 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             />
           ))}
           <button
-            className={`${secondaryButtonCls} self-start`}
+            className={addStatGroupCls}
             type="button"
             onClick={() => setStatGroups((groups) => [...groups, EMPTY_STAT_GROUP])}
           >
-            Add stat group
+            + Add stat group
           </button>
         </div>
       </div>

@@ -11,11 +11,11 @@ interface NumberInputProps {
 
 /** A small number box for a min, max or weight; an empty box is `null`, which means "no limit". */
 export function NumberInput({
-                              label,
-                              value,
-                              onChange,
-                              className = numberInputCls,
-                            }: NumberInputProps) {
+  label,
+  value,
+  onChange,
+  className = numberInputCls,
+}: NumberInputProps) {
   return (
     <input
       className={className}

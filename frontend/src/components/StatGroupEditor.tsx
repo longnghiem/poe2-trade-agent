@@ -1,11 +1,12 @@
 import { type Mod, type ModFilter, type StatGroup, statGroupSchema } from '../api/schemas'
-import { STAT_GROUP_TYPE_OPTIONS } from '../lib/tradeOptions'
+import { STAT_GROUP_TYPE_OPTIONS, statGroupTypeHint } from '../lib/tradeOptions'
 import {
-  filterListCls,
   removeButtonCls,
-  statGroupCls,
-  statGroupHeaderCls,
+  statGroupBarCls,
+  statGroupBoxCls,
+  statGroupHintCls,
   statGroupTypeCls,
+  statRowListCls,
 } from '../styles'
 import { FilterRow } from './FilterRow'
 import { ModPicker } from './ModPicker'
@@ -17,7 +18,10 @@ interface StatGroupEditorProps {
   onRemove: () => void
 }
 
-/** One stat group, laid out like on the trade site: a header with its type, min and max (not for And), then its mods and the {@link ModPicker}. */
+/**
+ * One stat group as a box: a bar with its type, what the type asks for, min and max (not for And) and ×; then a row
+ * per mod; then the {@link ModPicker} as the last row.
+ */
 export function StatGroupEditor({ group, onChange, onRemove }: StatGroupEditorProps) {
   const isWeighted = group.type === 'weight'
 
@@ -44,8 +48,8 @@ export function StatGroupEditor({ group, onChange, onRemove }: StatGroupEditorPr
     ])
 
   return (
-    <div className={statGroupCls}>
-      <div className={statGroupHeaderCls}>
+    <div className={statGroupBoxCls}>
+      <div className={statGroupBarCls}>
         <select
           className={statGroupTypeCls}
           aria-label="Group type"
@@ -58,6 +62,7 @@ export function StatGroupEditor({ group, onChange, onRemove }: StatGroupEditorPr
             </option>
           ))}
         </select>
+        <span className={statGroupHintCls}>{statGroupTypeHint(group.type)}</span>
         {group.type !== 'and' && (
           <>
             <NumberInput
@@ -82,7 +87,7 @@ export function StatGroupEditor({ group, onChange, onRemove }: StatGroupEditorPr
         </button>
       </div>
       {group.mod_filters.length > 0 && (
-        <ul className={filterListCls}>
+        <ul className={statRowListCls}>
           {group.mod_filters.map((modFilter, index) => (
             <FilterRow
               key={modFilter.stat_id}

@@ -139,28 +139,41 @@ export const publicCheckboxCls =
 export const bottomBarHintCls = 'min-w-0 flex-1 text-[13px] text-faint'
 export const unsavedTextCls = 'text-[13px] text-gold-dim'
 
-// Stat groups and mod filters, laid out like the trade site: fixed-width cells line up in columns
+// Stat groups and mod filters: each group is a box with a header bar, then a row per mod, then the mod picker.
 // min-w-0: a grid column is at least as wide as its content, which would push the page wider.
 export const statGroupListCls = 'flex min-w-0 flex-col gap-4'
 export const sectionTitleCls = 'mb-1 font-heading text-lg font-semibold text-gold-dim'
-export const statGroupCls = 'flex flex-col gap-1 [font-variant-caps:small-caps]'
-export const statGroupHeaderCls = 'flex items-center gap-1'
+export const statGroupBoxCls = 'flex flex-col border border-line bg-box'
+// The type, a hint, min and max (not for And), and the remove button.
+export const statGroupBarCls =
+  'flex items-center gap-1.5 border-b border-line bg-box-bar px-2.5 py-2'
 export const statGroupTypeCls =
-  'h-9 min-w-0 flex-1 border-b border-line-hover bg-page px-2 font-semibold text-fg focus:border-teal focus:outline-none'
+  'cursor-pointer border border-teal-line bg-transparent px-2.5 py-1 text-[13px] font-semibold tracking-[.06em] text-teal-light uppercase focus:border-teal focus:outline-none'
+// The type where it can't be changed (the Open dialog).
+export const statGroupTitleCls =
+  'border border-teal-line px-2.5 py-1 text-[13px] font-semibold tracking-[.06em] text-teal-light uppercase'
+export const statGroupHintCls = 'min-w-0 flex-1 text-[13px] text-faint'
+export const statRowListCls = 'flex flex-col'
+// The Open dialog's rows end at the box's own border, without a line of their own after the last one.
+export const statRowListEndCls = 'flex flex-col [&>li:last-child]:border-b-0'
+export const statRowCls =
+  'flex items-center gap-1.5 border-b border-box-line px-2.5 py-1.5 hover:bg-box-hover'
+export const statSourceCls = 'w-16 shrink-0 text-[11px] tracking-[.08em] text-faint uppercase'
+export const statTextCls = 'min-w-0 flex-1 text-sm text-fg'
 export const numberInputCls =
-  'h-9 w-20 shrink-0 border border-line-strong bg-field px-2 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
-export const cellSpacerCls = 'w-20 shrink-0'
-export const filterListCls = 'flex flex-col gap-1'
+  'h-8 w-16 shrink-0 border border-line-strong bg-field px-1 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+export const cellSpacerCls = 'w-16 shrink-0'
 export const filterRowCls = 'flex items-center gap-1 text-sm'
 export const filterLabelCls =
   'flex h-9 min-w-0 flex-1 items-center gap-2 border-l-2 border-line-strong bg-panel px-3'
-export const filterSourceCls = 'ml-auto text-xs text-faint'
 export const removeButtonCls =
-  'flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center text-faint hover:bg-danger-bg hover:text-danger'
-// Leaves room for the remove button column, so the bar ends under the max column.
-export const modPickerCls = 'relative mr-9'
+  'flex h-8 w-6 shrink-0 cursor-pointer items-center justify-center text-faint hover:bg-danger-bg hover:text-danger'
+// The mod picker is the box's last row; its dropdown floats over what's below it.
+export const modPickerCls = 'relative'
 export const addStatFilterCls =
-  'h-9 w-full bg-panel px-3 text-center text-sm text-gold placeholder:text-teal focus:outline focus:outline-teal'
+  'w-full bg-transparent px-2.5 py-2 text-sm text-gold placeholder:text-teal hover:placeholder:text-teal-light focus:outline-none'
+export const addStatGroupCls =
+  'cursor-pointer self-start border border-dashed border-line-strong px-3.5 py-2 text-sm text-fg-soft hover:border-teal-line hover:text-fg'
 // Floats over what's below the picker, like on the trade site, so opening it doesn't push the page down.
 export const modDropdownCls =
   'absolute inset-x-0 top-full z-10 border border-line-strong bg-field shadow-lg shadow-black/50'
@@ -178,9 +191,6 @@ export const dialogCls =
   'm-auto w-full max-w-2xl border border-line-strong bg-page p-6 text-fg backdrop:bg-black/60'
 export const dialogFormCls = 'flex flex-col gap-4'
 export const dialogTitleCls = 'font-heading text-2xl font-semibold text-gold-light'
-// A group's type, where the editor has its dropdown.
-export const statGroupTitleCls =
-  'flex h-9 min-w-0 flex-1 items-center border-b border-line-hover px-2 font-semibold'
 
 // Template cards
 // The pencil after a folder name, and the box that replaces the name while renaming.

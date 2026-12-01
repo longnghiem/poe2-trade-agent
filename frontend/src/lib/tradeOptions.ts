@@ -58,10 +58,10 @@ export const STATUS_OPTIONS: (Option<TradeSearch['status_option']> & { shortLabe
 ]
 
 /** The kinds of stat group, named as on the trade site; the values must match `StatGroupType` in backend/app/models/trade.py. */
-export const STAT_GROUP_TYPE_OPTIONS: Option<StatGroup['type']>[] = [
-  { value: 'and', label: 'And' },
-  { value: 'count', label: 'Count' },
-  { value: 'weight', label: 'Weighted Sum' },
+export const STAT_GROUP_TYPE_OPTIONS: (Option<StatGroup['type']> & { hint: string })[] = [
+  { value: 'and', label: 'And', hint: 'every filter must match' },
+  { value: 'count', label: 'Count', hint: 'at least this many match' },
+  { value: 'weight', label: 'Weighted Sum', hint: 'the weighted total must be in range' },
 ]
 
 /**
@@ -119,6 +119,11 @@ export function categoryLabel(category: string | null): string {
 /** The trade site's name for a kind of stat group, e.g. "Weighted Sum" for `weight`. */
 export function statGroupTypeLabel(type: StatGroup['type']): string {
   return optionLabel(STAT_GROUP_TYPE_OPTIONS, type)
+}
+
+/** What a kind of stat group asks for, in a few words, e.g. "at least this many match" for `count`. */
+export function statGroupTypeHint(type: StatGroup['type']): string {
+  return STAT_GROUP_TYPE_OPTIONS.find((option) => option.value === type)?.hint ?? ''
 }
 
 /** The readable name of a currency, e.g. "Divine Orb" for `divine`. */
