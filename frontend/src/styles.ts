@@ -148,7 +148,11 @@ export const folderToggleCls = 'flex cursor-pointer items-center gap-2 hover:tex
 export const folderCountCls =
   'rounded-full border border-teal-line px-2 font-mono text-xs font-normal text-teal-light'
 export const cardListCls = 'grid gap-3 sm:grid-cols-2'
-export const cardCls = 'flex flex-col gap-2 border border-line bg-panel p-4'
+// Two columns: the star and name above the category and price; the tags above the buttons.
+export const cardCls = 'flex gap-3 border border-line bg-panel p-4'
+export const cardMainCls = 'flex min-w-0 flex-1 flex-col justify-between gap-2'
+// At most a bit over half the card, so a long tag list wraps instead of squeezing the name.
+export const cardSideCls = 'flex max-w-[55%] shrink-0 flex-col items-end justify-between gap-2'
 // A card that opens its template on the trade site when clicked; the ripple stays inside it.
 export const cardClickableCls =
   'relative cursor-pointer overflow-hidden hover:border-line-hover hover:bg-panel-hover focus-visible:outline focus-visible:outline-teal'
@@ -162,7 +166,8 @@ export const cardLinkCls =
   "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
 // Sits above that covering link, so the buttons and the star get their own clicks.
 export const aboveCardLinkCls = 'relative z-10'
-export const cardActionsCls = 'mt-auto flex flex-wrap gap-2 pt-2'
+// The buttons at the bottom right of the card.
+export const cardActionsCls = 'mt-auto flex flex-wrap justify-end gap-2'
 // A square button with only an icon; the color classes below set the icon's color.
 export const iconButtonCls =
   'flex size-9 cursor-pointer items-center justify-center border border-line-strong hover:bg-hover'
@@ -174,12 +179,13 @@ export const adjustIconCls = 'text-gold'
 export const deleteIconCls = 'text-danger'
 export const publicBadgeCls =
   'border border-teal-line px-1.5 text-[11px] tracking-[.06em] text-teal-light uppercase'
-// The star in the card's top right corner: gold when the template is a favorite.
-export const favoriteButtonCls =
-  'ml-auto cursor-pointer px-1 text-xl leading-none hover:text-gold-light'
+// The star before the card's name: gold when the template is a favorite.
+export const favoriteButtonCls = 'cursor-pointer text-xl leading-none hover:text-gold-light'
 export const favoriteOnCls = 'text-gold'
 export const favoriteOffCls = 'text-faint'
-export const tagListCls = 'flex flex-wrap gap-1'
+// The max price in the card's second line: the number in gold digits, then the short currency.
+export const cardPriceCls = 'font-mono text-gold'
+export const tagListCls = 'flex flex-wrap justify-end gap-1'
 export const tagCls =
   'rounded-full border border-line-strong bg-hover px-2 py-0.5 text-xs text-fg-soft'
 

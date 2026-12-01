@@ -123,6 +123,19 @@ export function currencyLabel(currency: string | null): string {
   return optionLabel(CURRENCY_OPTIONS, currency)
 }
 
+/** Short names for the currencies whose value isn't short already; the empty value is Exalted Orb Equivalent. */
+const CURRENCY_SHORT_LABELS: Record<string, string> = {
+  '': 'ex',
+  exalted: 'ex',
+  divine: 'div',
+  exalted_divine: 'ex/div',
+}
+
+/** A currency's short name next to a price, e.g. "div" for `divine`; the trade site's own short value otherwise, e.g. "chaos". */
+export function currencyShortLabel(currency: string | null): string {
+  return CURRENCY_SHORT_LABELS[currency ?? ''] ?? currency ?? ''
+}
+
 /** One of the trade site's item filters with a min and a max, e.g. the required level. */
 export interface ItemFilterOption {
   /** The trade site's id for the filter, e.g. `lvl`. */
