@@ -1,78 +1,26 @@
-# Production: Traefik (HTTPS), PostgreSQL and the app's image on one server.
+# Production: the app's image on the opisuomea.org server, next to the Finnish app.
+# The server's nginx serves HTTPS and forwards poe.opisuomea.org to the app; the server's PostgreSQL holds its data.
 # Reads its settings from the .env file next to it; .env.prod.example lists them.
-# A fixed project name, so the containers and volumes are named the same wherever this file is, and never clash with
-# the development database of compose.yml.
+# A fixed project name, so the containers are named the same wherever this file is, and never clash with the
+# development database of compose.yml.
 name: poe2-trade-agent-prod
 
-# Each container keeps at most 3 log files of 10 MB, so logs can't fill the server's disk.
-x-logging: &default-logging
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "3"
-
 services:
-  traefik:
-    image: traefik:v3.8
-    restart: always
-    logging: *default-logging
-    command:
-      # Routes only to containers labelled traefik.enable=true.
-      - --providers.docker=true
-      - --providers.docker.exposedbydefault=false
-      # Plain HTTP only redirects to HTTPS.
-      - --entrypoints.web.address=:80
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure
-      - --entrypoints.web.http.redirections.entrypoint.scheme=https
-      - --entrypoints.websecure.address=:443
-      # Free certificates from Let's Encrypt, which checks the domain through port 443.
-      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
-      - --certificatesresolvers.le.acme.storage=/certificates/acme.json
-      - --certificatesresolvers.le.acme.tlschallenge=true
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      # Read-only: Traefik only watches which containers run and their labels.
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - traefik-certificates:/certificates
-
-  db:
-    image: postgres:16
-    restart: always
-    logging: *default-logging
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
-    # Less memory than the defaults, for a 1 GB server.
-    command: postgres -c shared_buffers=64MB -c max_connections=30
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      retries: 10
-
   backend:
     image: ${IMAGE:?set IMAGE in .env}:${IMAGE_TAG:-latest}
     restart: always
-    logging: *default-logging
+    # The server's own network, so the app reaches PostgreSQL and nginx reaches the app on 127.0.0.1.
+    network_mode: host
+    # The container keeps at most 3 log files of 10 MB, so logs can't fill the server's disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
-      # The database is the db service; its password is only in POSTGRES_PASSWORD.
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Only nginx on the same server can reach the app; port 8000 isn't open to the internet.
+      HOST: 127.0.0.1
+      # The database is the server's PostgreSQL; its password is only in POSTGRES_PASSWORD.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@127.0.0.1:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
-    depends_on:
-      db:
-        condition: service_healthy
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.app.rule=Host(`${DOMAIN:?set DOMAIN in .env}`)
-      - traefik.http.routers.app.entrypoints=websecure
-      - traefik.http.routers.app.tls.certresolver=le
-      - traefik.http.services.app.loadbalancer.server.port=8000
-
-volumes:
-  db-data:
-  traefik-certificates:
