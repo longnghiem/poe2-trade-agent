@@ -106,6 +106,25 @@ docker compose --profile app up -d --build
 docker compose --profile app down
 ```
 
+## Production
+
+`compose.prod.yml` runs the app on the server: Traefik (HTTPS with Let's Encrypt), PostgreSQL and the app's image.
+
+- Settings: a `.env` next to `compose.prod.yml`. `.env.prod.example` lists every setting; the real file is kept in AWS Parameter Store.
+- Check the file and the settings:
+```bash
+docker compose -f compose.prod.yml --env-file .env.prod.example config --quiet
+```
+
+- On the server, in the folder with `compose.prod.yml` and `.env`:
+```bash
+docker compose -f compose.prod.yml up -d      # start or update
+docker compose -f compose.prod.yml ps         # what runs
+docker compose -f compose.prod.yml logs backend
+```
+
+## License
+
 ## License
 
 [MIT](LICENSE)
