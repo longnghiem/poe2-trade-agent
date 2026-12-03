@@ -95,19 +95,16 @@ npm run build         # type check and production build into dist/
 
 ## Docker image
 
-- Build the image from the repository root:
+- Build and run the whole app with the local database (stop `fastapi dev` first: both use port 8000):
 ```bash
-docker build -f backend/Dockerfile --build-arg VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA -t poe2-trade-agent .
+docker compose --profile app up -d --build
 ```
 
-- Run it against the local database from `docker compose up -d`:
+- The app runs at http://localhost:8000, the API docs at http://localhost:8000/api/docs.
+- Stop it:
 ```bash
-docker run --rm -p 8000:8000 --env-file .env --add-host=host.docker.internal:host-gateway \
-  -e DATABASE_URL=postgresql+psycopg://poe2_trade_agent:<password>@host.docker.internal:5433/poe2_trade_templates \
-  poe2-trade-agent
+docker compose --profile app down
 ```
-
-- The app runs at http://localhost:8000, the API docs at http://localhost:8000/api/docs. Ctrl+C stops it.
 
 ## License
 

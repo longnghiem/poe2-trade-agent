@@ -11,5 +11,26 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 5s
       retries: 10
+
+  # The whole app (page + API) built from backend/Dockerfile, like production.
+  # Only started with --profile app, so `docker compose up -d` still starts just the database.
+  app:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+    image: poe2-trade-agent
+    env_file: .env
+    environment:
+      # Inside Docker the database is the db service on its own port 5432, not localhost:5433.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
