@@ -1,0 +1,40 @@
+[project]
+name = "infra"
+version = "0.1.0"
+description = "AWS CDK app for the AWS parts of poe2-trade-agent"
+requires-python = ">=3.14"
+dependencies = [
+    "aws-cdk-lib>=2.278.0,<3.0.0",
+    "constructs>=10.8.1,<11.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1,<3.0.0",
+    "pytest>=9.2.0,<10.0.0",
+    "ruff>=0.17.6,<1.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle: basic style errors and warnings
+    "F",       # pyflakes: unused imports and variables, undefined names
+    "I",       # isort: sorted, grouped imports
+    "B",       # flake8-bugbear: common bug patterns
+    "C4",      # flake8-comprehensions: simpler list/dict building
+    "UP",      # pyupgrade: use modern Python syntax
+    "N",       # pep8-naming: snake_case functions and variables, CamelCase classes
+]
+ignore = [
+    "E501",  # long lines: ruff format handles line length
+]
+
+[tool.mypy]
+strict = true
+exclude = [".venv", "cdk.out"]

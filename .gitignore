@@ -12,3 +12,4 @@ infra/cdk.out/
 
 # Personal notes, not part of the project
 STUDY_NOTEBOOK.md
+*.iml

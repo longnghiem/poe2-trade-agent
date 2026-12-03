@@ -108,7 +108,9 @@ docker compose --profile app down
 
 ## Production
 
-`compose.prod.yml` runs the app on the server: Traefik (HTTPS with Let's Encrypt), PostgreSQL and the app's image.
+`compose.prod.yml` runs the app's image on the opisuomea.org server, next to the Finnish learning app. The server's nginx
+serves HTTPS for poe.opisuomea.org (`deploy/nginx/poe2-trade-agent.conf`), and its PostgreSQL holds the data. The AWS
+permissions are made with the AWS CDK in `infra/`: see [infra/README.md](infra/README.md).
 
 - Settings: a `.env` next to `compose.prod.yml`. `.env.prod.example` lists every setting; the real file is kept in AWS Parameter Store.
 - Check the file and the settings:
