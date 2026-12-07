@@ -9,14 +9,15 @@ TRADE_SEARCH_URL = "https://www.pathofexile.com/trade2/search/poe2"
 
 def build_trade_request(search: TradeSearch) -> dict[str, Any]:
     """Return the JSON that the trade site expects in ?q=."""
-    return {
-        "query": {
-            "status": {"option": search.status_option},
-            "stats": [_stat_group(group) for group in search.stat_groups],
-            "filters": _item_filters(search),
-        },
-        "sort": {"price": "asc"},
+    query: dict[str, Any] = {
+        "status": {"option": search.status_option},
+        "stats": [_stat_group(group) for group in search.stat_groups],
+        "filters": _item_filters(search),
     }
+    if search.search_text:
+        # The site's search box sends free text as "term".
+        query["term"] = search.search_text
+    return {"query": query, "sort": {"price": "asc"}}
 
 
 def _stat_group(group: StatGroup) -> dict[str, Any]:
@@ -35,7 +36,7 @@ def _stat_group(group: StatGroup) -> dict[str, Any]:
 
 
 def _item_filters(search: TradeSearch) -> dict[str, Any]:
-    """The item filters, category and price, each in its filter group."""
+    """The item filters, category, rarity and price, each in its filter group."""
     filters: dict[str, Any] = {}
     for group_name, group in search.item_filters.items():
         for filter_name, value in group.items():
@@ -44,6 +45,8 @@ def _item_filters(search: TradeSearch) -> dict[str, Any]:
             )
     if search.category:
         _add_filter(filters, "type_filters", "category", {"option": search.category})
+    if search.rarity:
+        _add_filter(filters, "type_filters", "rarity", {"option": search.rarity})
     if search.max_price is not None:
         price: dict[str, Any] = {"max": search.max_price}
         if search.price_currency:

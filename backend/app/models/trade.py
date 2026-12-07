@@ -10,8 +10,21 @@ StatGroupType = Literal["and", "count", "weight"]
 # The trade site's item filters that a template can hold, by filter group, e.g. the
 # required level is "lvl" in "req_filters". The frontend's ITEM_FILTER_GROUPS shows the same.
 ITEM_FILTERS = {
-    # Armour, evasion and energy shield; critical chance, physical, total and elemental DPS.
-    "equipment_filters": {"ar", "ev", "es", "crit", "pdps", "dps", "edps"},
+    # Item level. The category and rarity are in this group on the trade site too,
+    # but a template keeps them in their own fields.
+    "type_filters": {"ilvl"},
+    # Armour, evasion and energy shield; critical chance, physical, total and elemental
+    # DPS; total augment sockets.
+    "equipment_filters": {
+        "ar",
+        "ev",
+        "es",
+        "crit",
+        "pdps",
+        "dps",
+        "edps",
+        "total_augment_sockets",
+    },
     "req_filters": {"lvl", "str", "dex", "int"},
     # Waystones: tier, monster effectiveness, drop chance, experience, pack size,
     # item rarity (IIR), revives and gold.
@@ -62,7 +75,11 @@ class FilterValue(SQLModel):
 class TradeSearch(SQLModel):
     """Everything needed to build a trade-site search, except the league."""
 
+    # Free text for the trade site's search box, e.g. "Obliterator Bow"; sent as "term".
+    search_text: str | None = Field(default=None, max_length=100)
     category: str | None = Field(default=None, max_length=50)
+    # The trade site's rarity id, e.g. "unique" or "nonunique".
+    rarity: str | None = Field(default=None, max_length=20)
     stat_groups: list[StatGroup] = Field(default_factory=list)
     status_option: StatusOption = "securable"
     max_price: float | None = None

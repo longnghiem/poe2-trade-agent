@@ -20,7 +20,9 @@ class Template(SQLModel, table=True):
     name: str = Field(max_length=100)
     folder: str | None = Field(default=None, max_length=50)
     tags: list[str] = Field(default_factory=list, sa_type=JSONB)
+    search_text: str | None = Field(default=None, max_length=100)
     category: str | None = Field(default=None, max_length=50)
+    rarity: str | None = Field(default=None, max_length=20)
     stat_groups: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSONB)
     status_option: str = Field(default="securable", max_length=20)
     max_price: float | None = None

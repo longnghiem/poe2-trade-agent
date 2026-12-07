@@ -11,7 +11,9 @@ BODY_ARMOUR = {
     "name": "Body armour",
     "folder": "Warrior",
     "tags": ["life"],
+    "search_text": "Vaal Cuirass",
     "category": "armour.chest",
+    "rarity": "rare",
     "stat_groups": [
         {
             "type": "and",

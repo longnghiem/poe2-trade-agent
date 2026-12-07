@@ -121,6 +121,40 @@ def test_build_trade_request_price_without_currency() -> None:
     assert query["filters"] == {"trade_filters": {"filters": {"price": {"max": 5}}}}
 
 
+def test_build_trade_request_search_text_rarity_and_new_filters() -> None:
+    search = TradeSearch(
+        search_text="Obliterator Bow",
+        category="weapon.bow",
+        rarity="normal",
+        item_filters={
+            "type_filters": {"ilvl": FilterValue(min=82)},
+            "equipment_filters": {"total_augment_sockets": FilterValue(min=4)},
+        },
+    )
+
+    query = build_trade_request(search)["query"]
+
+    assert query["term"] == "Obliterator Bow"
+    # Item level, category and rarity share the type_filters group.
+    assert query["filters"] == {
+        "type_filters": {
+            "filters": {
+                "ilvl": {"min": 82},
+                "category": {"option": "weapon.bow"},
+                "rarity": {"option": "normal"},
+            }
+        },
+        "equipment_filters": {"filters": {"total_augment_sockets": {"min": 4}}},
+    }
+
+
+def test_build_trade_request_leaves_out_empty_search_text_and_rarity() -> None:
+    query = build_trade_request(TradeSearch(search_text="", rarity=""))["query"]
+
+    assert "term" not in query
+    assert query["filters"] == {}
+
+
 def test_build_trade_url_encodes_league_and_search() -> None:
     url = build_trade_url("Runes of Aldur", BODY_ARMOUR)
 
