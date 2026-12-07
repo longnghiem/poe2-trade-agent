@@ -120,6 +120,13 @@ export const segmentActiveCls =
   'flex-auto cursor-pointer bg-teal-dark px-2 py-2 text-center text-[13px] whitespace-nowrap text-teal-light'
 // A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
 export const priceRowCls = 'grid grid-cols-[90px_minmax(0,1fr)] gap-2'
+// Item rarity and Item Level side by side, each half the row.
+export const halfColumnsRowCls = 'grid grid-cols-2 gap-2'
+// The min and max boxes of a filter in a form row, sharing its width.
+export const minMaxRowCls = 'flex gap-2'
+// A min or max box as tall as the selects next to it.
+export const formNumberInputCls =
+  'w-full min-w-0 border border-line-strong bg-field px-2 py-2 text-center font-mono text-base text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 // An item filter group: its title (click: hide or show) with MIN and MAX over the boxes, then a row per filter.
 export const itemGroupCls = 'flex flex-col gap-1.5'
 export const itemGroupHeaderCls = 'flex items-baseline justify-between border-b border-line pb-1.5'

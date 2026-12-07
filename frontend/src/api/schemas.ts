@@ -50,7 +50,11 @@ export type FilterValue = z.infer<typeof filterValueSchema>
 
 /** A trade search without the league; matches `TradeSearch` in backend/app/models/trade.py, and `status_option` matches its `StatusOption`. */
 export const tradeSearchSchema = z.object({
+  // Free text for the trade site's search box, e.g. "Obliterator Bow".
+  search_text: z.string().nullable(),
   category: z.string().nullable(),
+  // The trade site's rarity id, e.g. `unique`.
+  rarity: z.string().nullable(),
   stat_groups: z.array(statGroupSchema),
   status_option: z.enum(['available', 'securable', 'any']),
   max_price: z.number().nullable(),

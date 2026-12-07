@@ -1,13 +1,16 @@
 import { type SubmitEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type StatGroup, type TradeSearch } from '../api/schemas'
+import { type FilterValue, type StatGroup, type TradeSearch } from '../api/schemas'
 import type { TemplateIn } from '../api/templates'
 import { useTemplates } from '../hooks/useTemplates'
 import { saveLastFolder } from '../lib/lastFolder'
 import {
   CATEGORY_OPTIONS,
   CURRENCY_OPTIONS,
+  hasRarityAndItemLevel,
+  ITEM_LEVEL_GROUP,
   itemFilterGroupsFor,
+  RARITY_OPTIONS,
   STATUS_OPTIONS,
 } from '../lib/tradeOptions'
 import {
@@ -20,8 +23,11 @@ import {
   editorHeaderCls,
   editorSectionCls,
   editorTitleBlockCls,
+  formNumberInputCls,
+  halfColumnsRowCls,
   inputCls,
   labelCls,
+  minMaxRowCls,
   pageHeaderTitleCls,
   priceRowCls,
   publicCheckboxCls,
@@ -39,6 +45,7 @@ import {
 } from '../styles'
 import { ImportTradeUrl } from './ImportTradeUrl'
 import { ItemFilterGroup } from './ItemFilterGroup'
+import { NumberInput } from './NumberInput'
 import { StatGroupEditor } from './StatGroupEditor'
 import { TagInput } from './TagInput'
 
@@ -78,7 +85,9 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   // True after picking "+ New folder…": the folder name is typed in a text box.
   const [isNewFolder, setIsNewFolder] = useState(false)
   const [tags, setTags] = useState(initialValues.tags)
+  const [searchText, setSearchText] = useState(initialValues.search_text ?? '')
   const [category, setCategory] = useState(initialValues.category ?? '')
+  const [rarity, setRarity] = useState(initialValues.rarity ?? '')
   const [statusOption, setStatusOption] = useState(initialValues.status_option)
   const [maxPrice, setMaxPrice] = useState(initialValues.max_price?.toString() ?? '')
   const [priceCurrency, setPriceCurrency] = useState(initialValues.price_currency ?? '')
@@ -94,10 +103,18 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
 
   // Armour values only for armour, DPS only for weapons. A hidden filter keeps its value, in case the category changes back.
   const shownFilterGroups = itemFilterGroupsFor(category)
+  // Not for Waystones. Like a hidden filter, they keep their values in case the category changes back.
+  const showRarityAndLevel = hasRarityAndItemLevel(category)
+  // Item Level is shown next to the rarity, not as a group.
+  const itemLevel = itemFilters[ITEM_LEVEL_GROUP.id]?.ilvl ?? { min: null, max: null }
+  const setItemLevel = (ilvl: FilterValue) =>
+    setItemFilters((old) => ({ ...old, [ITEM_LEVEL_GROUP.id]: { ilvl } }))
 
   /** Fills the search fields from a pasted link; the name, folder, tags and Public stay as they are. */
   const applySearch = (search: TradeSearch) => {
+    setSearchText(search.search_text ?? '')
     setCategory(search.category ?? '')
+    setRarity(search.rarity ?? '')
     setStatusOption(search.status_option)
     setMaxPrice(search.max_price?.toString() ?? '')
     setPriceCurrency(search.price_currency ?? '')
@@ -110,7 +127,9 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
     name: name.trim(),
     folder: folder.trim() || null,
     tags,
+    search_text: searchText.trim() || null,
     category: category || null,
+    rarity: (showRarityAndLevel && rarity) || null,
     // A group without mods doesn't filter anything, so it isn't saved.
     stat_groups: statGroups.filter((group) => group.mod_filters.length > 0),
     status_option: statusOption,
@@ -119,7 +138,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
     // Only the shown filters: a hidden one, e.g. armour on a ring, would still filter the search. Emptied boxes
     // aren't sent either, so clearing a number you typed counts as no change.
     item_filters: Object.fromEntries(
-      shownFilterGroups.map((group) => [
+      [...(showRarityAndLevel ? [ITEM_LEVEL_GROUP] : []), ...shownFilterGroups].map((group) => [
         group.id,
         Object.fromEntries(
           group.filters.flatMap((filter) => {
@@ -219,6 +238,16 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
           </div>
           <h3 className={sectionHeadingCls}>Search</h3>
           <label className={labelCls}>
+            Search text
+            <input
+              className={inputCls}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              maxLength={100}
+              placeholder="e.g. Obliterator Bow"
+            />
+          </label>
+          <label className={labelCls}>
             Item category
             <select
               className={selectCls}
@@ -232,7 +261,42 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
               ))}
             </select>
           </label>
-          {/* Right below the category, which decides whether the Equipment filters show. */}
+          {showRarityAndLevel && (
+            <div className={halfColumnsRowCls}>
+              <label className={labelCls}>
+                Item rarity
+                <select
+                  className={selectCls}
+                  value={rarity}
+                  onChange={(e) => setRarity(e.target.value)}
+                >
+                  {RARITY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className={labelCls} role="group" aria-label="Item level">
+                Item level
+                <div className={minMaxRowCls}>
+                  <NumberInput
+                    label="Min"
+                    value={itemLevel.min}
+                    onChange={(min) => setItemLevel({ ...itemLevel, min })}
+                    className={formNumberInputCls}
+                  />
+                  <NumberInput
+                    label="Max"
+                    value={itemLevel.max}
+                    onChange={(max) => setItemLevel({ ...itemLevel, max })}
+                    className={formNumberInputCls}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Below the category, which decides whether the Equipment filters show. */}
           {shownFilterGroups.map((group) => (
             <ItemFilterGroup
               key={group.id}

@@ -102,7 +102,9 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     const search: TradeSearch = {
+      search_text: template.search_text,
       category: template.category,
+      rarity: template.rarity,
       stat_groups: statGroups,
       status_option: template.status_option,
       max_price: maxPrice,

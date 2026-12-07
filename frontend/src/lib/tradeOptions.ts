@@ -48,6 +48,20 @@ export const CATEGORY_OPTIONS: Option[] = [
 ]
 
 /**
+ * Item rarities of the trade site; the empty value means any rarity.
+ * The backend keeps any string here (`TradeSearch.rarity` in backend/app/models/trade.py), so this list is only what the editor offers.
+ */
+export const RARITY_OPTIONS: Option[] = [
+  { value: '', label: 'Any' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'magic', label: 'Magic' },
+  { value: 'rare', label: 'Rare' },
+  { value: 'unique', label: 'Unique' },
+  { value: 'uniquefoil', label: 'Unique (Foil)' },
+  { value: 'nonunique', label: 'Any Non-Unique' },
+]
+
+/**
  * Which sellers to show on the trade site, as it labels them, and a short label for the editor's buttons; the values
  * must match `StatusOption` in backend/app/models/trade.py.
  */
@@ -149,8 +163,8 @@ export interface ItemFilterOption {
   /** The trade site's id for the filter, e.g. `lvl`. */
   id: string
   label: string
-  /** Shown only for the item categories that start with this, e.g. `armour.`; without it, always shown. */
-  categoryPrefix?: string
+  /** Shown only for the item categories that start with one of these, e.g. `armour.`; without it, always shown. */
+  categoryPrefixes?: string[]
   /** Hidden for the item categories that start with this, e.g. `map.waystone` for the requirements. */
   hiddenForCategoryPrefix?: string
 }
@@ -163,25 +177,50 @@ export interface ItemFilterGroupOption {
   filters: ItemFilterOption[]
 }
 
+/** The armour categories, e.g. `armour.boots`. */
+const ARMOUR = ['armour.']
+/** The weapon categories, e.g. `weapon.bow`. */
+const WEAPONS = ['weapon.']
 /** The Waystone category: it has its own filters, and no requirements. */
 const WAYSTONE = 'map.waystone'
 
 /**
- * The item filters the editor offers, with the ids and names of the trade site's filter list (`api/trade2/data/filters`).
- * A pasted link keeps only the filters in `ITEM_FILTERS` (backend/app/models/trade.py), so both lists must match.
+ * The trade site's Item Level filter, in its type filters group. It is for every category, and the form shows it
+ * next to the item rarity instead of as a group of its own.
+ */
+export const ITEM_LEVEL_GROUP: ItemFilterGroupOption = {
+  id: 'type_filters',
+  title: 'Type filters',
+  filters: [{ id: 'ilvl', label: 'Item Level' }],
+}
+
+/** Whether the form offers the item rarity and {@link ITEM_LEVEL_GROUP} for an item category; Waystones get neither. */
+export function hasRarityAndItemLevel(category: string): boolean {
+  return !category.startsWith(WAYSTONE)
+}
+
+/**
+ * The item filter groups the editor shows, with the ids and names of the trade site's filter list (`api/trade2/data/filters`).
+ * A pasted link keeps only the filters in `ITEM_FILTERS` (backend/app/models/trade.py), so these and
+ * {@link ITEM_LEVEL_GROUP} must match it.
  */
 export const ITEM_FILTER_GROUPS: ItemFilterGroupOption[] = [
   {
     id: 'equipment_filters',
     title: 'Equipment filters',
     filters: [
-      { id: 'ar', label: 'Armour', categoryPrefix: 'armour.' },
-      { id: 'ev', label: 'Evasion', categoryPrefix: 'armour.' },
-      { id: 'es', label: 'Energy Shield', categoryPrefix: 'armour.' },
-      { id: 'crit', label: 'Critical Chance', categoryPrefix: 'weapon.' },
-      { id: 'pdps', label: 'Physical DPS', categoryPrefix: 'weapon.' },
-      { id: 'dps', label: 'Damage per Second', categoryPrefix: 'weapon.' },
-      { id: 'edps', label: 'Elemental DPS', categoryPrefix: 'weapon.' },
+      { id: 'ar', label: 'Armour', categoryPrefixes: ARMOUR },
+      { id: 'ev', label: 'Evasion', categoryPrefixes: ARMOUR },
+      { id: 'es', label: 'Energy Shield', categoryPrefixes: ARMOUR },
+      { id: 'crit', label: 'Critical Chance', categoryPrefixes: WEAPONS },
+      { id: 'pdps', label: 'Physical DPS', categoryPrefixes: WEAPONS },
+      { id: 'dps', label: 'Damage per Second', categoryPrefixes: WEAPONS },
+      { id: 'edps', label: 'Elemental DPS', categoryPrefixes: WEAPONS },
+      {
+        id: 'total_augment_sockets',
+        label: 'Total Augment Sockets',
+        categoryPrefixes: [...ARMOUR, ...WEAPONS],
+      },
     ],
   },
   {
@@ -199,14 +238,14 @@ export const ITEM_FILTER_GROUPS: ItemFilterGroupOption[] = [
     id: 'map_filters',
     title: 'Waystone filters',
     filters: [
-      { id: 'map_tier', label: 'Waystone Tier', categoryPrefix: WAYSTONE },
-      { id: 'map_magic_monsters', label: 'Monster Effectiveness', categoryPrefix: WAYSTONE },
-      { id: 'map_bonus', label: 'Waystone Drop Chance', categoryPrefix: WAYSTONE },
-      { id: 'map_experience', label: 'Waystone Experience', categoryPrefix: WAYSTONE },
-      { id: 'map_packsize', label: 'Waystone Packsize', categoryPrefix: WAYSTONE },
-      { id: 'map_iir', label: 'Waystone IIR', categoryPrefix: WAYSTONE },
-      { id: 'map_revives', label: 'Waystone Revives', categoryPrefix: WAYSTONE },
-      { id: 'map_gold', label: 'Waystone Gold', categoryPrefix: WAYSTONE },
+      { id: 'map_tier', label: 'Waystone Tier', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_magic_monsters', label: 'Monster Effectiveness', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_bonus', label: 'Waystone Drop Chance', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_experience', label: 'Waystone Experience', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_packsize', label: 'Waystone Packsize', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_iir', label: 'Waystone IIR', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_revives', label: 'Waystone Revives', categoryPrefixes: [WAYSTONE] },
+      { id: 'map_gold', label: 'Waystone Gold', categoryPrefixes: [WAYSTONE] },
     ],
   },
 ]
@@ -220,7 +259,8 @@ export function itemFilterGroupsFor(category: string): ItemFilterGroupOption[] {
     ...group,
     filters: group.filters.filter(
       (filter) =>
-        (!filter.categoryPrefix || category.startsWith(filter.categoryPrefix)) &&
+        (!filter.categoryPrefixes ||
+          filter.categoryPrefixes.some((prefix) => category.startsWith(prefix))) &&
         !(filter.hiddenForCategoryPrefix && category.startsWith(filter.hiddenForCategoryPrefix)),
     ),
   })).filter((group) => group.filters.length > 0)
