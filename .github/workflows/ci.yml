@@ -81,3 +81,66 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy .
       - run: uv run pytest
+  # Only after all checks pass on a push to main: build the image, push it to GHCR, and start it on the server.
+  deploy:
+    needs: [backend, frontend, infra]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One deploy at a time: a newer push waits until the running deploy is done.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # Push the image to GHCR with the run's GITHUB_TOKEN.
+      packages: write
+      # Ask GitHub for the signed token that the AWS deploy role trusts.
+      id-token: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and push the image
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # The source label links the image to this repository on GitHub.
+          docker build -f backend/Dockerfile \
+            --build-arg VITE_TURNSTILE_SITE_KEY="$VITE_TURNSTILE_SITE_KEY" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-north-1
+      - name: Deploy on the server through SSM
+        run: |
+          script_url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/deploy/deploy.sh"
+          parameters=$(jq -nc --arg url "$script_url" --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" \
+            '{commands: ["curl -fsSL \($url) -o /opt/poe2-trade-agent/deploy.sh", "sh /opt/poe2-trade-agent/deploy.sh \($repo) \($sha)"]}')
+          command_id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript \
+            --comment "Deploy $GITHUB_SHA" --parameters "$parameters" --query Command.CommandId --output text)
+          echo "SSM command $command_id"
+          # Wait until the script ends. Right after sending, AWS may not know the command yet: that error just repeats.
+          while true; do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text) || continue
+            case "$status" in
+              Pending | InProgress | Delayed) ;;
+              *) break ;;
+            esac
+          done
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          echo "Status: $status"
+          test "$status" = Success
+      - name: Health check
+        env:
+          DOMAIN: ${{ vars.DOMAIN }}
+        run: curl -fsS --retry 20 --retry-delay 6 --retry-all-errors "https://$DOMAIN/api/v1/health"
