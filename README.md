@@ -127,6 +127,13 @@ docker compose -f compose.prod.yml ps         # what runs
 docker compose -f compose.prod.yml logs backend
 ```
 
+### Deploy
+
+Every push to `main` deploys, after the CI checks pass (the `deploy` job in `.github/workflows/ci.yml`):
+- builds the image and pushes it to `ghcr.io/longnghiem/poe2-trade-agent` (tags: the commit and `latest`);
+- runs `deploy/deploy.sh` on the server through AWS SSM: it downloads `compose.prod.yml`, writes `.env` from Parameter Store and starts the new image;
+- checks `https://<DOMAIN>/api/v1/health`.
+
 ## License
 
 [MIT](LICENSE)
