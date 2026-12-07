@@ -5,7 +5,15 @@
 A web tool for saving Path of Exile 2 trade searches as templates. Pick mods from a list or paste a
 trade URL, adjust the numbers, and open the search on the official trade site with one click. You
 can sort templates into folders and tags, and share them in a public library where others can
-browse, copy and upvote them.
+browse, copy them.
+
+Live: https://poe.opisuomea.org
+
+## Tech stack
+
+- **Backend:** Python 3.14, FastAPI, SQLModel, PostgreSQL, Alembic, PyJWT, pwdlib, httpx; uv; pytest, Ruff, mypy.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zod; oxlint, Prettier.
+- **Production:** one Docker image, Docker Compose, nginx, GitHub Actions, GHCR, AWS SSM, AWS CDK (Python).
 
 ## Local development
 
@@ -133,6 +141,22 @@ Every push to `main` deploys, after the CI checks pass (the `deploy` job in `.gi
 - builds the image and pushes it to `ghcr.io/longnghiem/poe2-trade-agent` (tags: the commit and `latest`);
 - runs `deploy/deploy.sh` on the server through AWS SSM: it downloads `compose.prod.yml`, writes `.env` from Parameter Store and starts the new image;
 - checks `https://<DOMAIN>/api/v1/health`.
+
+### Maintenance
+
+After a game patch, once [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) has updated its files:
+
+```bash
+sudo docker compose -f compose.prod.yml exec backend python -m app.commands.import_mods
+```
+
+Read the logs:
+```bash
+sudo docker compose -f compose.prod.yml logs --tail 200 backend      # the last 200 lines
+sudo docker compose -f compose.prod.yml logs backend | grep -E "WARNING|ERROR"
+sudo tail -n 50 /var/log/nginx/poe2-trade-agent.error.log
+```
+
 
 ## License
 

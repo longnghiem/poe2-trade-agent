@@ -17,7 +17,7 @@ learning Python with this project, so prefer simple, idiomatic code over clever 
   PostgreSQL 16 via psycopg, Alembic, pwdlib + PyJWT, httpx. Managed with uv.
   Tests: pytest against a real PostgreSQL test database. Lint/types: Ruff, mypy (strict).
 - **frontend/** — React, TypeScript, Vite, Tailwind CSS, react-router-dom,
-  TanStack Query, Zod. ESLint + Prettier. **No test runner is configured.**
+  TanStack Query, Zod. oxlint + Prettier. **No test runner is configured.**
 - **infra/** — AWS CDK in Python. Production runs Docker Compose (Traefik + backend
   + PostgreSQL) on one EC2 instance; deploys go GitHub Actions → GHCR → AWS SSM.
 
