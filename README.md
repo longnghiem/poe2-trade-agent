@@ -1,5 +1,7 @@
 # poe2-trade-agent
 
+[![CI](https://github.com/longnghiem/poe2-trade-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/longnghiem/poe2-trade-agent/actions/workflows/ci.yml)
+
 A web tool for saving Path of Exile 2 trade searches as templates. Pick mods from a list or paste a
 trade URL, adjust the numbers, and open the search on the official trade site with one click. You
 can sort templates into folders and tags, and share them in a public library where others can
@@ -124,8 +126,6 @@ docker compose -f compose.prod.yml up -d      # start or update
 docker compose -f compose.prod.yml ps         # what runs
 docker compose -f compose.prod.yml logs backend
 ```
-
-## License
 
 ## License
 
