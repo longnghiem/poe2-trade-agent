@@ -70,6 +70,28 @@ def test_parse_trade_link_lists_skipped_parts(client: TestClient) -> None:
     assert response.json()["skipped"] == ["the item name or type"]
 
 
+def test_parse_trade_link_keeps_search_text_and_rarity(client: TestClient) -> None:
+    query = {
+        "query": {
+            "term": "Obliterator bow",
+            "filters": {"type_filters": {"filters": {"rarity": {"option": "magic"}}}},
+        }
+    }
+    url = f"https://www.pathofexile.com/trade2/search/poe2/Standard?q={quote(json.dumps(query))}"
+
+    response = client.post(
+        f"{TRADE_LINKS_URL}/parse",
+        json={"url": url},
+        headers=register_and_login(client),
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["search"]["search_text"] == "Obliterator bow"
+    assert body["search"]["rarity"] == "magic"
+    assert body["skipped"] == []
+
+
 def test_parse_trade_link_bad_link_returns_400(client: TestClient) -> None:
     response = client.post(
         f"{TRADE_LINKS_URL}/parse",

@@ -56,7 +56,9 @@ def test_read_trade_url_site_link() -> None:
 
 def test_read_trade_url_reads_our_own_link() -> None:
     search = TradeSearch(
+        search_text="Vaal Cuirass",
         category="armour.chest",
+        rarity="nonunique",
         stat_groups=[
             StatGroup(type="count", min=1, max=2, mod_filters=[resistance("a|1")]),
             StatGroup(
@@ -69,7 +71,11 @@ def test_read_trade_url_reads_our_own_link() -> None:
         max_price=50,
         price_currency="exalted",
         item_filters={
-            "equipment_filters": {"es": FilterValue(min=50)},
+            "type_filters": {"ilvl": FilterValue(min=80)},
+            "equipment_filters": {
+                "es": FilterValue(min=50),
+                "total_augment_sockets": FilterValue(min=2),
+            },
             "req_filters": {"lvl": FilterValue(max=30), "str": FilterValue(max=0)},
             "map_filters": {
                 "map_tier": FilterValue(min=15),
@@ -126,10 +132,37 @@ def test_query_to_search_reads_item_filters(disabled: bool) -> None:
     assert skipped_parts(query) == ["block"]
 
 
+def test_query_to_search_reads_search_text_and_rarity() -> None:
+    query = {
+        "term": "Obliterator bow",
+        "filters": {
+            "type_filters": {
+                "filters": {
+                    "category": {"option": "weapon.bow"},
+                    "rarity": {"option": "normal"},
+                    "ilvl": {"min": 82},
+                }
+            },
+            "equipment_filters": {"filters": {"total_augment_sockets": {"min": 4}}},
+        },
+    }
+
+    assert query_to_search(query) == TradeSearch(
+        search_text="Obliterator bow",
+        category="weapon.bow",
+        rarity="normal",
+        item_filters={
+            "type_filters": {"ilvl": FilterValue(min=82)},
+            "equipment_filters": {"total_augment_sockets": FilterValue(min=4)},
+        },
+    )
+    assert skipped_parts(query) == []
+
+
 def test_skipped_parts_names_what_a_template_cannot_store() -> None:
     query = {
         "status": {"option": "online"},
-        "name": "Headhunter",
+        "type": "Leather Belt",
         "stats": [
             {"type": "and", "filters": [{"id": "a", "disabled": True}]},
             {"type": "not", "filters": [{"id": "b"}]},
@@ -143,7 +176,7 @@ def test_skipped_parts_names_what_a_template_cannot_store() -> None:
                     "rarity": {"option": "unique"},
                 }
             },
-            "misc_filters": {"disabled": True, "filters": {"ilvl": {"min": 80}}},
+            "misc_filters": {"disabled": True, "filters": {"gem_level": {"min": 20}}},
             "trade_filters": {"filters": {"price": {"min": 1, "max": 5}}},
         },
     }
@@ -151,7 +184,6 @@ def test_skipped_parts_names_what_a_template_cannot_store() -> None:
     assert skipped_parts(query) == [
         "the item name or type",
         'a "not" stat group',
-        "rarity",
         "the minimum price",
         'the seller status "online"',
     ]

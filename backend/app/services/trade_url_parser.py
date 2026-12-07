@@ -26,7 +26,11 @@ from app.models import (
 logger = logging.getLogger(__name__)
 
 # The trade site's item filters that a template stores, as (filter group, filter).
-STORED_FILTERS = {("type_filters", "category"), ("trade_filters", "price")} | {
+STORED_FILTERS = {
+    ("type_filters", "category"),
+    ("type_filters", "rarity"),
+    ("trade_filters", "price"),
+} | {
     (group_name, filter_name)
     for group_name, filter_names in ITEM_FILTERS.items()
     for filter_name in filter_names
@@ -77,11 +81,15 @@ def query_to_search(query: dict[str, Any]) -> TradeSearch:
     type_filters = (filters.get("type_filters") or {}).get("filters") or {}
     trade_filters = (filters.get("trade_filters") or {}).get("filters") or {}
     category: dict[str, Any] = type_filters.get("category") or {}
+    rarity: dict[str, Any] = type_filters.get("rarity") or {}
     price: dict[str, Any] = trade_filters.get("price") or {}
     status: dict[str, Any] = query.get("status") or {}
     option: Any = status.get("option")
     return TradeSearch(
+        # The text typed in the site's search box, e.g. "Obliterator bow".
+        search_text=query.get("term"),
         category=category.get("option"),
+        rarity=rarity.get("option"),
         stat_groups=[
             _stat_group(group)
             for group in query.get("stats") or []
@@ -101,7 +109,8 @@ def skipped_parts(query: dict[str, Any]) -> list[str]:
     Disabled stat groups, mods and filter groups aren't named: the trade site ignores them too.
     """
     skipped: list[str] = []
-    if query.get("name") or query.get("type") or query.get("term"):
+    # An item picked from the site's list; free text ("term") is stored.
+    if query.get("name") or query.get("type"):
         skipped.append("the item name or type")
     for group in query.get("stats") or []:
         group_type = group.get("type")
