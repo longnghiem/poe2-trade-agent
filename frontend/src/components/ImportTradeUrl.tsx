@@ -1,0 +1,63 @@
+import { type KeyboardEvent, useState } from 'react'
+import type { TradeSearch } from '../api/schemas'
+import { useParseTradeUrl } from '../hooks/useTradeLinks'
+import {
+  importBoxCls,
+  importButtonCls,
+  importCls,
+  inputBareCls,
+  statusErrorTextCls,
+  warningTextCls,
+} from '../styles'
+
+interface ImportTradeUrlProps {
+  /** Gets the search read from the link; the league in the link isn't used. */
+  onImported: (search: TradeSearch) => void
+}
+
+/** A box for a trade-site search link; Import reads it and hands the search to the form, then lists what wasn't imported. */
+export function ImportTradeUrl({ onImported }: ImportTradeUrlProps) {
+  const [url, setUrl] = useState('')
+  const parseMutation = useParseTradeUrl()
+  const skipped = parseMutation.data?.skipped ?? []
+
+  const importUrl = () =>
+    parseMutation.mutate(url.trim(), { onSuccess: (result) => onImported(result.search) })
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      // Enter here imports the link instead of saving the template.
+      e.preventDefault()
+      if (url.trim() !== '') importUrl()
+    }
+  }
+
+  return (
+    <div className={importCls}>
+      <div className={importBoxCls}>
+        <input
+          className={inputBareCls}
+          aria-label="Import from a trade site link"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Paste a trade link to import…"
+        />
+        <button
+          className={importButtonCls}
+          type="button"
+          disabled={url.trim() === '' || parseMutation.isPending}
+          onClick={importUrl}
+        >
+          Import
+        </button>
+      </div>
+      {parseMutation.error && <p className={statusErrorTextCls}>{parseMutation.error.message}</p>}
+      {skipped.length > 0 && (
+        <p className={warningTextCls}>
+          Not imported: {skipped.join(', ')}. The template may find more items than the link.
+        </p>
+      )}
+    </div>
+  )
+}

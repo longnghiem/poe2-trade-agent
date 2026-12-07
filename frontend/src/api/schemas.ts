@@ -1,0 +1,100 @@
+import { z } from 'zod'
+
+/** A user as the API returns it; matches `UserPublic` in backend/app/models/user.py. */
+export const userSchema = z.object({
+  id: z.string(),
+  username: z.string(),
+})
+export type User = z.infer<typeof userSchema>
+
+/** The login answer; matches `Token` in backend/app/models/user.py. */
+export const tokenSchema = z.object({
+  access_token: z.string(),
+  token_type: z.string(),
+})
+export type Token = z.infer<typeof tokenSchema>
+
+/** A trade stat from `GET /mods`; matches `ModPublic` in backend/app/models/mod.py. `source` is the part of `id` before the dot, e.g. `explicit`. */
+export const modSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  source: z.string(),
+})
+export type Mod = z.infer<typeof modSchema>
+
+/** One mod condition; matches `ModFilter` in backend/app/models/trade.py. */
+export const modFilterSchema = z.object({
+  stat_id: z.string(),
+  label: z.string(),
+  min: z.number().nullable(),
+  max: z.number().nullable(),
+  weight: z.number().nullable(),
+})
+export type ModFilter = z.infer<typeof modFilterSchema>
+
+/** A group of mod conditions; matches `StatGroup` in backend/app/models/trade.py, and `type` matches its `StatGroupType`. */
+export const statGroupSchema = z.object({
+  type: z.enum(['and', 'count', 'weight']),
+  min: z.number().nullable(),
+  max: z.number().nullable(),
+  mod_filters: z.array(modFilterSchema),
+})
+export type StatGroup = z.infer<typeof statGroupSchema>
+
+/** The value of one item filter, e.g. a required level of at most 30; matches `FilterValue` in backend/app/models/trade.py. */
+export const filterValueSchema = z.object({
+  min: z.number().nullable(),
+  max: z.number().nullable(),
+})
+export type FilterValue = z.infer<typeof filterValueSchema>
+
+/** A trade search without the league; matches `TradeSearch` in backend/app/models/trade.py, and `status_option` matches its `StatusOption`. */
+export const tradeSearchSchema = z.object({
+  category: z.string().nullable(),
+  stat_groups: z.array(statGroupSchema),
+  status_option: z.enum(['available', 'securable', 'any']),
+  max_price: z.number().nullable(),
+  price_currency: z.string().nullable(),
+  // By filter group and filter, e.g. `{ req_filters: { lvl: { min: null, max: 30 } } }`.
+  item_filters: z.record(z.string(), z.record(z.string(), filterValueSchema)),
+})
+export type TradeSearch = z.infer<typeof tradeSearchSchema>
+
+/** A saved template; matches `TemplatePublic` in backend/app/models/template.py. */
+export const templateSchema = tradeSearchSchema.extend({
+  id: z.string(),
+  owner_id: z.string(),
+  name: z.string(),
+  folder: z.string().nullable(),
+  tags: z.array(z.string()),
+  is_public: z.boolean(),
+  is_favorite: z.boolean(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type Template = z.infer<typeof templateSchema>
+
+/** A public template in the library; matches `LibraryTemplatePublic` in backend/app/models/template.py. */
+export const libraryTemplateSchema = templateSchema.extend({
+  owner_username: z.string(),
+  vote_count: z.number(),
+  voted_by_me: z.boolean(),
+})
+export type LibraryTemplate = z.infer<typeof libraryTemplateSchema>
+
+/** A link to the trade site; matches `TradeLinkResponse` in backend/app/models/trade.py. */
+export const tradeLinkSchema = z.object({
+  url: z.string(),
+})
+export type TradeLink = z.infer<typeof tradeLinkSchema>
+
+/** A pasted trade-site link, read back; matches `ParsedTradeUrl` in backend/app/models/trade.py. */
+export const parsedTradeUrlSchema = z.object({
+  league: z.string(),
+  search: tradeSearchSchema,
+  skipped: z.array(z.string()),
+})
+export type ParsedTradeUrl = z.infer<typeof parsedTradeUrlSchema>
+
+/** The league names from `GET /leagues` (`read_leagues` in backend/app/api/routes/leagues.py). */
+export const leaguesSchema = z.array(z.string())
