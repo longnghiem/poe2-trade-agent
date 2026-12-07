@@ -10,7 +10,6 @@ import {
   hasRarityAndItemLevel,
   ITEM_LEVEL_GROUP,
   itemFilterGroupsFor,
-  RARITY_OPTIONS,
   STATUS_OPTIONS,
 } from '../lib/tradeOptions'
 import {
@@ -23,11 +22,8 @@ import {
   editorHeaderCls,
   editorSectionCls,
   editorTitleBlockCls,
-  formNumberInputCls,
-  halfColumnsRowCls,
   inputCls,
   labelCls,
-  minMaxRowCls,
   pageHeaderTitleCls,
   priceRowCls,
   publicCheckboxCls,
@@ -45,7 +41,7 @@ import {
 } from '../styles'
 import { ImportTradeUrl } from './ImportTradeUrl'
 import { ItemFilterGroup } from './ItemFilterGroup'
-import { NumberInput } from './NumberInput'
+import { RarityAndLevelRow } from './RarityAndLevelRow'
 import { StatGroupEditor } from './StatGroupEditor'
 import { TagInput } from './TagInput'
 
@@ -262,39 +258,12 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             </select>
           </label>
           {showRarityAndLevel && (
-            <div className={halfColumnsRowCls}>
-              <label className={labelCls}>
-                Item rarity
-                <select
-                  className={selectCls}
-                  value={rarity}
-                  onChange={(e) => setRarity(e.target.value)}
-                >
-                  {RARITY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className={labelCls} role="group" aria-label="Item level">
-                Item level
-                <div className={minMaxRowCls}>
-                  <NumberInput
-                    label="Min"
-                    value={itemLevel.min}
-                    onChange={(min) => setItemLevel({ ...itemLevel, min })}
-                    className={formNumberInputCls}
-                  />
-                  <NumberInput
-                    label="Max"
-                    value={itemLevel.max}
-                    onChange={(max) => setItemLevel({ ...itemLevel, max })}
-                    className={formNumberInputCls}
-                  />
-                </div>
-              </div>
-            </div>
+            <RarityAndLevelRow
+              rarity={rarity}
+              onRarityChange={setRarity}
+              itemLevel={itemLevel}
+              onItemLevelChange={setItemLevel}
+            />
           )}
           {/* Below the category, which decides whether the Equipment filters show. */}
           {shownFilterGroups.map((group) => (

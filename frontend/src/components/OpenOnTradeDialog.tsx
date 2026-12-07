@@ -1,8 +1,10 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
-import type { StatGroup, Template, TradeSearch } from '../api/schemas'
+import type { FilterValue, StatGroup, Template, TradeSearch } from '../api/schemas'
 import { useOpenOnTrade } from '../hooks/useTradeLinks'
 import {
   currencyLabel,
+  hasRarityAndItemLevel,
+  ITEM_LEVEL_GROUP,
   itemFilterGroupsFor,
   statGroupTypeHint,
   statGroupTypeLabel,
@@ -11,10 +13,13 @@ import {
   dialogCls,
   dialogFormCls,
   dialogTitleCls,
-  filterLabelCls,
-  filterRowCls,
   formActionsCls,
   hintTextCls,
+  inputCls,
+  itemFilterLabelCls,
+  itemFilterRowCls,
+  itemWideNumberInputCls,
+  labelCls,
   secondaryButtonCls,
   sectionTitleCls,
   statGroupBarCls,
@@ -28,6 +33,7 @@ import {
 import { FilterRow } from './FilterRow'
 import { ItemFilterGroup } from './ItemFilterGroup'
 import { NumberInput } from './NumberInput'
+import { RarityAndLevelRow } from './RarityAndLevelRow'
 
 interface OpenOnTradeDialogProps {
   template: Template
@@ -82,16 +88,22 @@ function OpenStatGroup({ group, onChange }: OpenStatGroupProps) {
 }
 
 /**
- * Opens a template on the trade site in a new tab, in the league picked here. Its numbers can be changed
- * for this one search; the saved template stays as it is.
+ * Opens a template on the trade site in a new tab, in the league picked here. Its search text, rarity and
+ * numbers can be changed for this one search; the saved template stays as it is.
  */
 export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  // Copies of the template's numbers; a change makes new objects, so the template itself never changes.
+  // Copies of the template's values; a change makes new objects, so the template itself never changes.
+  const [searchText, setSearchText] = useState(template.search_text ?? '')
+  const [rarity, setRarity] = useState(template.rarity ?? '')
   const [statGroups, setStatGroups] = useState(template.stat_groups)
   const [itemFilters, setItemFilters] = useState(template.item_filters)
   const [maxPrice, setMaxPrice] = useState(template.max_price)
   const { openOnTrade, league, notice, error, isPending } = useOpenOnTrade()
+  // Item Level is shown next to the rarity, not as a group, as in the editor.
+  const itemLevel = itemFilters[ITEM_LEVEL_GROUP.id]?.ilvl ?? { min: null, max: null }
+  const setItemLevel = (ilvl: FilterValue) =>
+    setItemFilters((old) => ({ ...old, [ITEM_LEVEL_GROUP.id]: { ilvl } }))
 
   // showModal() puts the dialog above the page, dims the page and keeps the focus inside the dialog.
   useEffect(() => {
@@ -102,9 +114,9 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     const search: TradeSearch = {
-      search_text: template.search_text,
+      search_text: searchText.trim() || null,
       category: template.category,
-      rarity: template.rarity,
+      rarity: rarity || null,
       stat_groups: statGroups,
       status_option: template.status_option,
       max_price: maxPrice,
@@ -122,6 +134,25 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
           In {league || 'the league picked at the top'}. Changes here are for this search only; the
           template stays as it is.
         </p>
+        <label className={labelCls}>
+          Search text
+          <input
+            className={inputCls}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            maxLength={100}
+            placeholder="e.g. Obliterator Bow"
+          />
+        </label>
+        {/* Not for Waystones, as in the editor. */}
+        {hasRarityAndItemLevel(template.category ?? '') && (
+          <RarityAndLevelRow
+            rarity={rarity}
+            onRarityChange={setRarity}
+            itemLevel={itemLevel}
+            onItemLevelChange={setItemLevel}
+          />
+        )}
         {statGroups.length > 0 && <h4 className={sectionTitleCls}>Stat filters</h4>}
         {/* Groups have no id; the position is their key. */}
         {statGroups.map((group, index) => (
@@ -141,11 +172,17 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
             onChange={(values) => setItemFilters((old) => ({ ...old, [group.id]: values }))}
           />
         ))}
-        <div className={filterRowCls}>
-          <span className={filterLabelCls}>
+        {/* Like an item filter row, with one box under the MIN and MAX columns. */}
+        <div className={itemFilterRowCls}>
+          <span className={itemFilterLabelCls}>
             Max price ({currencyLabel(template.price_currency)})
           </span>
-          <NumberInput label="Max price" value={maxPrice} onChange={setMaxPrice} />
+          <NumberInput
+            label="Max price"
+            value={maxPrice}
+            onChange={setMaxPrice}
+            className={itemWideNumberInputCls}
+          />
         </div>
         {notice && <p className={statusErrorTextCls}>{notice}</p>}
         {error && <p className={statusErrorTextCls}>{error.message}</p>}

@@ -138,6 +138,9 @@ export const itemFilterRowCls = 'flex items-center gap-1.5 text-sm text-fg-soft'
 export const itemFilterLabelCls = 'min-w-0 flex-1'
 export const itemNumberInputCls =
   'h-8 w-[58px] shrink-0 border border-line-strong bg-field px-1 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+// A box as wide as an item filter's MIN and MAX boxes together, e.g. the max price under the item filters.
+export const itemWideNumberInputCls =
+  'h-8 w-[122px] shrink-0 border border-line-strong bg-field px-1 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 // The bar at the bottom of the window while the form scrolls, across the whole page column.
 export const bottomBarCls =
   'sticky bottom-0 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-sidebar px-4 py-3.5 lg:-mx-9 lg:px-9'
@@ -170,9 +173,6 @@ export const statTextCls = 'min-w-0 flex-1 text-sm text-fg'
 export const numberInputCls =
   'h-8 w-16 shrink-0 border border-line-strong bg-field px-1 text-center font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 export const cellSpacerCls = 'w-16 shrink-0'
-export const filterRowCls = 'flex items-center gap-1 text-sm'
-export const filterLabelCls =
-  'flex h-9 min-w-0 flex-1 items-center gap-2 border-l-2 border-line-strong bg-panel px-3'
 export const removeButtonCls =
   'flex h-8 w-6 shrink-0 cursor-pointer items-center justify-center text-faint hover:bg-danger-bg hover:text-danger'
 // The mod picker is the box's last row; its dropdown floats over what's below it.
