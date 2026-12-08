@@ -73,6 +73,9 @@ export const inputCls =
   'border border-line-strong bg-field px-3 py-2 text-base text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 export const selectCls =
   'border border-line-strong bg-field px-3 py-2 text-base text-fg focus:border-teal focus:outline-none'
+// A select showing a value the user picked, e.g. one of their folders or a category: gold like typed text.
+export const selectUserValueCls =
+  'border border-line-strong bg-field px-3 py-2 text-base text-gold focus:border-teal focus:outline-none'
 export const statusErrorTextCls = 'text-sm text-danger'
 export const submitButtonCls =
   'bg-teal px-4 py-2 font-semibold text-sidebar hover:bg-teal-hover disabled:opacity-50'
@@ -89,9 +92,9 @@ export const breadcrumbLinkCls = 'hover:text-fg'
 // Two columns on wider screens: the template's fields on the left, its stat filters on the right.
 export const editorColumnsCls = 'grid items-start gap-7 lg:grid-cols-[340px_minmax(0,1fr)]'
 export const editorSectionCls = 'flex flex-col gap-3.5'
-// "Template", "Listing", "Stat filters": a title with a line under it.
+// "Template", "Listing", "Stat filters": a title with a line under it, in teal: gold is for what the user typed.
 export const sectionHeadingCls =
-  'mt-2 border-b border-line pb-1.5 font-heading text-lg font-semibold text-gold-dim first:mt-0'
+  'mt-2 border-b border-line pb-1.5 font-heading text-xl font-bold text-teal-light first:mt-0'
 export const hintTextCls = 'text-xs text-faint'
 // The import box: the link and the Import button inside one border; its messages below it.
 export const importCls = 'flex w-full flex-col gap-1 lg:w-[440px]'
@@ -104,20 +107,20 @@ export const inputBareCls =
   'min-w-0 flex-1 bg-transparent text-sm text-gold placeholder:text-faint focus:outline-none'
 export const warningTextCls = 'text-sm text-gold-dim'
 export const formActionsCls = 'flex items-center gap-2'
-// The tags: teal chips with an ×, then the box for a new tag, all inside one border.
+// The tags: gold chips (the user's own words) with an ×, then the box for a new tag, all inside one border.
 export const tagInputBoxCls =
   'flex flex-wrap items-center gap-1.5 border border-line-strong bg-field px-2 py-1.5 focus-within:border-teal'
-export const tagChipCls = 'flex items-center gap-1 bg-teal px-2 py-0.5 text-[13px] text-sidebar'
-export const tagChipRemoveCls = 'cursor-pointer leading-none hover:text-fg-bright'
+export const tagChipCls = 'flex items-center gap-1 bg-gold px-2 py-0.5 text-[13px] text-sidebar'
+export const tagChipRemoveCls = 'cursor-pointer leading-none hover:opacity-60'
 export const tagTextInputCls =
   'min-w-24 flex-1 bg-transparent py-0.5 text-sm text-gold placeholder:text-faint focus:outline-none'
-// Listing status as three buttons in one box; the picked one is teal.
+// Listing status and Corrupted as buttons in one box; the picked one is filled gold, like a value the user chose.
 export const segmentGroupCls = 'flex border border-line-strong'
 // Each button as wide as its text plus an equal share of the rest, so "Instant + in person" stays on one line.
 export const segmentCls =
   'flex-auto cursor-pointer px-2 py-2 text-center text-[13px] whitespace-nowrap text-muted hover:text-fg'
 export const segmentActiveCls =
-  'flex-auto cursor-pointer bg-teal-dark px-2 py-2 text-center text-[13px] whitespace-nowrap text-teal-light'
+  'flex-auto cursor-pointer bg-gold px-2 py-2 text-center text-[13px] whitespace-nowrap text-sidebar'
 // A small max price box, so the currency box fits "Exalted Orb Equivalent" on one line.
 export const priceRowCls = 'grid grid-cols-[90px_minmax(0,1fr)] gap-2'
 // Item rarity and Item Level side by side, each half the row.
@@ -133,7 +136,7 @@ export const itemGroupCls = 'flex flex-col gap-1.5'
 export const generalGroupCls = 'flex flex-col gap-3.5'
 export const itemGroupHeaderCls = 'flex items-baseline justify-between border-b border-line pb-1.5'
 export const itemGroupToggleCls =
-  'flex cursor-pointer items-center gap-2 font-heading text-lg font-semibold text-gold-dim hover:text-gold'
+  'flex cursor-pointer items-center gap-2 font-heading text-xl font-bold text-teal-light hover:text-fg-bright'
 export const minMaxLabelsCls = 'flex gap-1.5'
 export const minMaxLabelCls = 'w-[58px] text-center text-[11px] tracking-[.1em] text-faint'
 export const itemFilterRowCls = 'flex items-center gap-1.5 text-sm text-fg-soft'
@@ -154,7 +157,7 @@ export const unsavedTextCls = 'text-[13px] text-gold-dim'
 // Stat groups and mod filters: each group is a box with a header bar, then a row per mod, then the mod picker.
 // min-w-0: a grid column is at least as wide as its content, which would push the page wider.
 export const statGroupListCls = 'flex min-w-0 flex-col gap-4'
-export const sectionTitleCls = 'mb-1 font-heading text-lg font-semibold text-gold-dim'
+export const sectionTitleCls = 'mb-1 font-heading text-xl font-bold text-teal-light'
 export const statGroupBoxCls = 'flex flex-col border border-line bg-box'
 // The type, a hint, min and max (not for And), and the remove button.
 export const statGroupBarCls =
@@ -190,8 +193,9 @@ export const modDropdownMessageCls = 'px-3 py-2 text-sm'
 export const modResultListCls = 'max-h-64 overflow-y-auto'
 export const modSourceHeadingCls =
   'bg-panel px-3 py-1 text-xs font-semibold tracking-wide text-muted uppercase'
+// Medium weight: the regular one looked blurry in the list.
 export const modResultButtonCls =
-  'w-full px-3 py-1 text-left text-sm disabled:cursor-default disabled:text-faint'
+  'w-full px-3 py-1 text-left text-sm font-medium disabled:cursor-default disabled:text-faint'
 // The result that the arrow keys or the mouse are on; Enter adds it.
 export const modResultActiveCls = 'bg-hover'
 

@@ -33,6 +33,7 @@ import {
   segmentCls,
   segmentGroupCls,
   selectCls,
+  selectUserValueCls,
   statGroupListCls,
   statusErrorTextCls,
   submitButtonCls,
@@ -213,8 +214,9 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
           </label>
           <label className={labelCls}>
             Folder
+            {/* A picked folder is the user's own name, so it is gold; "No folder" and "+ New folder…" are not. */}
             <select
-              className={selectCls}
+              className={folder !== '' && !showFolderInput ? selectUserValueCls : selectCls}
               value={showFolderInput ? NEW_FOLDER : folder}
               onChange={(e) => {
                 const value = e.target.value
@@ -259,7 +261,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             <label className={labelCls}>
               Item category
               <select
-                className={selectCls}
+                className={category !== '' ? selectUserValueCls : selectCls}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -323,7 +325,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             <label className={labelCls}>
               Currency
               <select
-                className={selectCls}
+                className={priceCurrency !== '' ? selectUserValueCls : selectCls}
                 value={priceCurrency}
                 onChange={(e) => setPriceCurrency(e.target.value)}
               >

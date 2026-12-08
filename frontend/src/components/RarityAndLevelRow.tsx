@@ -1,6 +1,13 @@
 import type { FilterValue } from '../api/schemas'
 import { RARITY_OPTIONS } from '../lib/tradeOptions'
-import { formNumberInputCls, halfColumnsRowCls, labelCls, minMaxRowCls, selectCls } from '../styles'
+import {
+  formNumberInputCls,
+  halfColumnsRowCls,
+  labelCls,
+  minMaxRowCls,
+  selectCls,
+  selectUserValueCls,
+} from '../styles'
 import { NumberInput } from './NumberInput'
 
 interface RarityAndLevelRowProps {
@@ -23,8 +30,9 @@ export function RarityAndLevelRow({
     <div className={halfColumnsRowCls}>
       <label className={labelCls}>
         Item rarity
+        {/* Gold once a rarity is picked; "Any" stays plain, as in the category select. */}
         <select
-          className={selectCls}
+          className={rarity !== '' ? selectUserValueCls : selectCls}
           value={rarity}
           onChange={(e) => onRarityChange(e.target.value)}
         >
