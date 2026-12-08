@@ -89,7 +89,7 @@ export const breadcrumbLinkCls = 'hover:text-fg'
 // Two columns on wider screens: the template's fields on the left, its stat filters on the right.
 export const editorColumnsCls = 'grid items-start gap-7 lg:grid-cols-[340px_minmax(0,1fr)]'
 export const editorSectionCls = 'flex flex-col gap-3.5'
-// "Template", "Search", "Listing", "Stat filters": a title with a line under it.
+// "Template", "Listing", "Stat filters": a title with a line under it.
 export const sectionHeadingCls =
   'mt-2 border-b border-line pb-1.5 font-heading text-lg font-semibold text-gold-dim first:mt-0'
 export const hintTextCls = 'text-xs text-faint'
@@ -129,6 +129,8 @@ export const formNumberInputCls =
   'w-full min-w-0 border border-line-strong bg-field px-2 py-2 text-center font-mono text-base text-gold placeholder:text-faint focus:border-teal focus:outline-none'
 // An item filter group: its title (click: hide or show) with MIN and MAX over the boxes, then a row per filter.
 export const itemGroupCls = 'flex flex-col gap-1.5'
+// The General group: the item group's title, then the search fields spaced like the rest of the form.
+export const generalGroupCls = 'flex flex-col gap-3.5'
 export const itemGroupHeaderCls = 'flex items-baseline justify-between border-b border-line pb-1.5'
 export const itemGroupToggleCls =
   'flex cursor-pointer items-center gap-2 font-heading text-lg font-semibold text-gold-dim hover:text-gold'

@@ -14,6 +14,7 @@ BODY_ARMOUR = {
     "search_text": "Vaal Cuirass",
     "category": "armour.chest",
     "rarity": "rare",
+    "corrupted": False,
     "stat_groups": [
         {
             "type": "and",

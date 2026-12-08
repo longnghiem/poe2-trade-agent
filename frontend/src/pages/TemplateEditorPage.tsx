@@ -14,6 +14,7 @@ const EMPTY_TEMPLATE: TemplateIn = {
   search_text: null,
   category: null,
   rarity: null,
+  corrupted: null,
   stat_groups: [],
   status_option: 'securable',
   max_price: null,

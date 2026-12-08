@@ -80,6 +80,8 @@ class TradeSearch(SQLModel):
     category: str | None = Field(default=None, max_length=50)
     # The trade site's rarity id, e.g. "unique" or "nonunique".
     rarity: str | None = Field(default=None, max_length=20)
+    # The trade site's Corrupted filter: True is Yes, False is No, None is Any.
+    corrupted: bool | None = None
     stat_groups: list[StatGroup] = Field(default_factory=list)
     status_option: StatusOption = "securable"
     max_price: float | None = None

@@ -23,6 +23,7 @@ class Template(SQLModel, table=True):
     search_text: str | None = Field(default=None, max_length=100)
     category: str | None = Field(default=None, max_length=50)
     rarity: str | None = Field(default=None, max_length=20)
+    corrupted: bool | None = None
     stat_groups: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSONB)
     status_option: str = Field(default="securable", max_length=20)
     max_price: float | None = None

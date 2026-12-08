@@ -39,6 +39,8 @@ import {
   templateFormCls,
   unsavedTextCls,
 } from '../styles'
+import { CorruptedButtons } from './CorruptedButtons'
+import { GeneralGroup } from './GeneralGroup'
 import { ImportTradeUrl } from './ImportTradeUrl'
 import { ItemFilterGroup } from './ItemFilterGroup'
 import { RarityAndLevelRow } from './RarityAndLevelRow'
@@ -71,7 +73,7 @@ function uniqueSorted(texts: string[]): string[] {
 
 /**
  * The form for a template: a header with the breadcrumb, the name as title and the {@link ImportTradeUrl} box; on the
- * left the template's name, folder and {@link TagInput}, the item category, the {@link ItemFilterGroup}s, and the
+ * left the template's name, folder and {@link TagInput}, the {@link GeneralGroup}, the {@link ItemFilterGroup}s, and the
  * listing status and price; on the right its stat groups; and a bar at the bottom of the window with Public,
  * "Unsaved changes" and the buttons.
  */
@@ -84,6 +86,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   const [searchText, setSearchText] = useState(initialValues.search_text ?? '')
   const [category, setCategory] = useState(initialValues.category ?? '')
   const [rarity, setRarity] = useState(initialValues.rarity ?? '')
+  const [corrupted, setCorrupted] = useState(initialValues.corrupted)
   const [statusOption, setStatusOption] = useState(initialValues.status_option)
   const [maxPrice, setMaxPrice] = useState(initialValues.max_price?.toString() ?? '')
   const [priceCurrency, setPriceCurrency] = useState(initialValues.price_currency ?? '')
@@ -105,12 +108,21 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
   const itemLevel = itemFilters[ITEM_LEVEL_GROUP.id]?.ilvl ?? { min: null, max: null }
   const setItemLevel = (ilvl: FilterValue) =>
     setItemFilters((old) => ({ ...old, [ITEM_LEVEL_GROUP.id]: { ilvl } }))
+  // Shown next to the General title while it is hidden; rarity and item level count only where they are shown.
+  const generalSetCount = [
+    searchText.trim() !== '',
+    category !== '',
+    showRarityAndLevel && rarity !== '',
+    showRarityAndLevel && (itemLevel.min !== null || itemLevel.max !== null),
+    corrupted !== null,
+  ].filter(Boolean).length
 
   /** Fills the search fields from a pasted link; the name, folder, tags and Public stay as they are. */
   const applySearch = (search: TradeSearch) => {
     setSearchText(search.search_text ?? '')
     setCategory(search.category ?? '')
     setRarity(search.rarity ?? '')
+    setCorrupted(search.corrupted)
     setStatusOption(search.status_option)
     setMaxPrice(search.max_price?.toString() ?? '')
     setPriceCurrency(search.price_currency ?? '')
@@ -126,6 +138,7 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
     search_text: searchText.trim() || null,
     category: category || null,
     rarity: (showRarityAndLevel && rarity) || null,
+    corrupted,
     // A group without mods doesn't filter anything, so it isn't saved.
     stat_groups: statGroups.filter((group) => group.mod_filters.length > 0),
     status_option: statusOption,
@@ -232,39 +245,42 @@ export function TemplateForm({ initialValues, onSubmit, isPending, error }: Temp
             Tags
             <TagInput tags={tags} suggestions={tagSuggestions} onChange={setTags} />
           </div>
-          <h3 className={sectionHeadingCls}>Search</h3>
-          <label className={labelCls}>
-            Search text
-            <input
-              className={inputCls}
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              maxLength={100}
-              placeholder="e.g. Obliterator Bow"
-            />
-          </label>
-          <label className={labelCls}>
-            Item category
-            <select
-              className={selectCls}
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {showRarityAndLevel && (
-            <RarityAndLevelRow
-              rarity={rarity}
-              onRarityChange={setRarity}
-              itemLevel={itemLevel}
-              onItemLevelChange={setItemLevel}
-            />
-          )}
+          <GeneralGroup setCount={generalSetCount}>
+            <label className={labelCls}>
+              Search text
+              <input
+                className={inputCls}
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                maxLength={100}
+                placeholder="e.g. Obliterator Bow"
+              />
+            </label>
+            <label className={labelCls}>
+              Item category
+              <select
+                className={selectCls}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                {CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {showRarityAndLevel && (
+              <RarityAndLevelRow
+                rarity={rarity}
+                onRarityChange={setRarity}
+                itemLevel={itemLevel}
+                onItemLevelChange={setItemLevel}
+              />
+            )}
+            {/* For every category, Waystones too. */}
+            <CorruptedButtons corrupted={corrupted} onChange={setCorrupted} />
+          </GeneralGroup>
           {/* Below the category, which decides whether the Equipment filters show. */}
           {shownFilterGroups.map((group) => (
             <ItemFilterGroup

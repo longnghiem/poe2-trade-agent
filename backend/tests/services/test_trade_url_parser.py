@@ -59,6 +59,7 @@ def test_read_trade_url_reads_our_own_link() -> None:
         search_text="Vaal Cuirass",
         category="armour.chest",
         rarity="nonunique",
+        corrupted=False,
         stat_groups=[
             StatGroup(type="count", min=1, max=2, mod_filters=[resistance("a|1")]),
             StatGroup(
@@ -156,6 +157,33 @@ def test_query_to_search_reads_search_text_and_rarity() -> None:
             "equipment_filters": {"total_augment_sockets": FilterValue(min=4)},
         },
     )
+    assert skipped_parts(query) == []
+
+
+@pytest.mark.parametrize(
+    ("option", "corrupted"),
+    [("true", True), ("false", False), (True, True), (False, False)],
+)
+def test_query_to_search_reads_corrupted(option: str | bool, corrupted: bool) -> None:
+    query = {
+        "filters": {"misc_filters": {"filters": {"corrupted": {"option": option}}}}
+    }
+
+    assert query_to_search(query).corrupted is corrupted
+    assert skipped_parts(query) == []
+
+
+def test_query_to_search_disabled_misc_filters_mean_any_corrupted() -> None:
+    query = {
+        "filters": {
+            "misc_filters": {
+                "disabled": True,
+                "filters": {"corrupted": {"option": "true"}},
+            }
+        }
+    }
+
+    assert query_to_search(query).corrupted is None
     assert skipped_parts(query) == []
 
 

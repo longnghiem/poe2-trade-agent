@@ -1,6 +1,8 @@
 import json
 from urllib.parse import parse_qs, urlsplit
 
+import pytest
+
 from app.models import FilterValue, ModFilter, StatGroup, TradeSearch
 from app.services.trade_link import build_trade_request, build_trade_url
 
@@ -152,6 +154,21 @@ def test_build_trade_request_leaves_out_empty_search_text_and_rarity() -> None:
     query = build_trade_request(TradeSearch(search_text="", rarity=""))["query"]
 
     assert "term" not in query
+    assert query["filters"] == {}
+
+
+@pytest.mark.parametrize(("corrupted", "option"), [(True, "true"), (False, "false")])
+def test_build_trade_request_corrupted(corrupted: bool, option: str) -> None:
+    query = build_trade_request(TradeSearch(corrupted=corrupted))["query"]
+
+    assert query["filters"] == {
+        "misc_filters": {"filters": {"corrupted": {"option": option}}}
+    }
+
+
+def test_build_trade_request_any_corrupted_is_left_out() -> None:
+    query = build_trade_request(TradeSearch(corrupted=None))["query"]
+
     assert query["filters"] == {}
 
 

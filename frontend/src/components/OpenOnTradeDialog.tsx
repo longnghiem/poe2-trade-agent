@@ -30,7 +30,9 @@ import {
   statusErrorTextCls,
   submitButtonCls,
 } from '../styles'
+import { CorruptedButtons } from './CorruptedButtons'
 import { FilterRow } from './FilterRow'
+import { GeneralGroup } from './GeneralGroup'
 import { ItemFilterGroup } from './ItemFilterGroup'
 import { NumberInput } from './NumberInput'
 import { RarityAndLevelRow } from './RarityAndLevelRow'
@@ -88,7 +90,7 @@ function OpenStatGroup({ group, onChange }: OpenStatGroupProps) {
 }
 
 /**
- * Opens a template on the trade site in a new tab, in the league picked here. Its search text, rarity and
+ * Opens a template on the trade site in a new tab, in the league picked here. Its search text, rarity, Corrupted and
  * numbers can be changed for this one search; the saved template stays as it is.
  */
 export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps) {
@@ -96,6 +98,7 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
   // Copies of the template's values; a change makes new objects, so the template itself never changes.
   const [searchText, setSearchText] = useState(template.search_text ?? '')
   const [rarity, setRarity] = useState(template.rarity ?? '')
+  const [corrupted, setCorrupted] = useState(template.corrupted)
   const [statGroups, setStatGroups] = useState(template.stat_groups)
   const [itemFilters, setItemFilters] = useState(template.item_filters)
   const [maxPrice, setMaxPrice] = useState(template.max_price)
@@ -104,6 +107,14 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
   const itemLevel = itemFilters[ITEM_LEVEL_GROUP.id]?.ilvl ?? { min: null, max: null }
   const setItemLevel = (ilvl: FilterValue) =>
     setItemFilters((old) => ({ ...old, [ITEM_LEVEL_GROUP.id]: { ilvl } }))
+  const showRarityAndLevel = hasRarityAndItemLevel(template.category ?? '')
+  // Shown next to the General title while it is hidden, as in the editor.
+  const generalSetCount = [
+    searchText.trim() !== '',
+    showRarityAndLevel && rarity !== '',
+    showRarityAndLevel && (itemLevel.min !== null || itemLevel.max !== null),
+    corrupted !== null,
+  ].filter(Boolean).length
 
   // showModal() puts the dialog above the page, dims the page and keeps the focus inside the dialog.
   useEffect(() => {
@@ -117,6 +128,7 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
       search_text: searchText.trim() || null,
       category: template.category,
       rarity: rarity || null,
+      corrupted,
       stat_groups: statGroups,
       status_option: template.status_option,
       max_price: maxPrice,
@@ -134,25 +146,28 @@ export function OpenOnTradeDialog({ template, onClose }: OpenOnTradeDialogProps)
           In {league || 'the league picked at the top'}. Changes here are for this search only; the
           template stays as it is.
         </p>
-        <label className={labelCls}>
-          Search text
-          <input
-            className={inputCls}
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            maxLength={100}
-            placeholder="e.g. Obliterator Bow"
-          />
-        </label>
-        {/* Not for Waystones, as in the editor. */}
-        {hasRarityAndItemLevel(template.category ?? '') && (
-          <RarityAndLevelRow
-            rarity={rarity}
-            onRarityChange={setRarity}
-            itemLevel={itemLevel}
-            onItemLevelChange={setItemLevel}
-          />
-        )}
+        <GeneralGroup setCount={generalSetCount}>
+          <label className={labelCls}>
+            Search text
+            <input
+              className={inputCls}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              maxLength={100}
+              placeholder="e.g. Obliterator Bow"
+            />
+          </label>
+          {/* Not for Waystones, as in the editor. */}
+          {showRarityAndLevel && (
+            <RarityAndLevelRow
+              rarity={rarity}
+              onRarityChange={setRarity}
+              itemLevel={itemLevel}
+              onItemLevelChange={setItemLevel}
+            />
+          )}
+          <CorruptedButtons corrupted={corrupted} onChange={setCorrupted} />
+        </GeneralGroup>
         {statGroups.length > 0 && <h4 className={sectionTitleCls}>Stat filters</h4>}
         {/* Groups have no id; the position is their key. */}
         {statGroups.map((group, index) => (

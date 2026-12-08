@@ -62,6 +62,16 @@ export const RARITY_OPTIONS: Option[] = [
 ]
 
 /**
+ * The trade site's Corrupted choices; `null` is Any. The values must match `TradeSearch.corrupted` in
+ * backend/app/models/trade.py.
+ */
+export const CORRUPTED_OPTIONS: { value: TradeSearch['corrupted']; label: string }[] = [
+  { value: null, label: 'Any' },
+  { value: true, label: 'Yes' },
+  { value: false, label: 'No' },
+]
+
+/**
  * Which sellers to show on the trade site, as it labels them, and a short label for the editor's buttons; the values
  * must match `StatusOption` in backend/app/models/trade.py.
  */

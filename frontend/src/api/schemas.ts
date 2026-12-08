@@ -55,6 +55,8 @@ export const tradeSearchSchema = z.object({
   category: z.string().nullable(),
   // The trade site's rarity id, e.g. `unique`.
   rarity: z.string().nullable(),
+  // The trade site's Corrupted filter: `true` is Yes, `false` is No, `null` is Any.
+  corrupted: z.boolean().nullable(),
   stat_groups: z.array(statGroupSchema),
   status_option: z.enum(['available', 'securable', 'any']),
   max_price: z.number().nullable(),

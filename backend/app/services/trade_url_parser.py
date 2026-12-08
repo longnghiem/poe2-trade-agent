@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 STORED_FILTERS = {
     ("type_filters", "category"),
     ("type_filters", "rarity"),
+    ("misc_filters", "corrupted"),
     ("trade_filters", "price"),
 } | {
     (group_name, filter_name)
@@ -83,6 +84,7 @@ def query_to_search(query: dict[str, Any]) -> TradeSearch:
     category: dict[str, Any] = type_filters.get("category") or {}
     rarity: dict[str, Any] = type_filters.get("rarity") or {}
     price: dict[str, Any] = trade_filters.get("price") or {}
+    misc_group: dict[str, Any] = filters.get("misc_filters") or {}
     status: dict[str, Any] = query.get("status") or {}
     option: Any = status.get("option")
     return TradeSearch(
@@ -90,6 +92,7 @@ def query_to_search(query: dict[str, Any]) -> TradeSearch:
         search_text=query.get("term"),
         category=category.get("option"),
         rarity=rarity.get("option"),
+        corrupted=_corrupted(misc_group),
         stat_groups=[
             _stat_group(group)
             for group in query.get("stats") or []
@@ -148,6 +151,17 @@ def _item_filters(filters: dict[str, Any]) -> dict[str, dict[str, FilterValue]]:
         if values:
             item_filters[group_name] = values
     return item_filters
+
+
+def _corrupted(misc_group: dict[str, Any]) -> bool | None:
+    """The Corrupted filter: True for Yes, False for No, None for Any or a disabled group.
+
+    The site sends "true" or "false"; it takes JSON true and false too.
+    """
+    if misc_group.get("disabled"):
+        return None
+    corrupted: dict[str, Any] = (misc_group.get("filters") or {}).get("corrupted") or {}
+    return {"true": True, "false": False}.get(str(corrupted.get("option")).lower())
 
 
 def _stat_group(group: dict[str, Any]) -> StatGroup:

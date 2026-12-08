@@ -36,7 +36,7 @@ def _stat_group(group: StatGroup) -> dict[str, Any]:
 
 
 def _item_filters(search: TradeSearch) -> dict[str, Any]:
-    """The item filters, category, rarity and price, each in its filter group."""
+    """The item filters, category, rarity, Corrupted and price, each in its filter group."""
     filters: dict[str, Any] = {}
     for group_name, group in search.item_filters.items():
         for filter_name, value in group.items():
@@ -47,6 +47,10 @@ def _item_filters(search: TradeSearch) -> dict[str, Any]:
         _add_filter(filters, "type_filters", "category", {"option": search.category})
     if search.rarity:
         _add_filter(filters, "type_filters", "rarity", {"option": search.rarity})
+    # "No" is False, so test for None; Any is left out, as the site rejects a null option.
+    if search.corrupted is not None:
+        option = "true" if search.corrupted else "false"
+        _add_filter(filters, "misc_filters", "corrupted", {"option": option})
     if search.max_price is not None:
         price: dict[str, Any] = {"max": search.max_price}
         if search.price_currency:
