@@ -32,8 +32,8 @@ class MarketDataUnavailableError(Exception):
 class IndexCache:
     """poe.ninja's leagues from the last successful request."""
 
-    # The leagues poe.ninja tracks now, e.g. ["Standard", "Hardcore"].
-    current_leagues: list[str] = field(default_factory=list)
+    # The current challenge league, e.g. "Runes of Aldur"; None between leagues.
+    challenge_league: str | None = None
     # The page slug of every league, ended ones too: {"Runes of Aldur": "runesofaldur"}.
     slugs: dict[str, str] = field(default_factory=dict)
     fetched_at: float = 0.0
@@ -55,7 +55,15 @@ def _load_index() -> IndexCache:
         response = httpx.get(INDEX_STATE_URL, timeout=TIMEOUT_SECONDS)
         response.raise_for_status()
         data = response.json()
-        current = [league["name"] for league in data["economyLeagues"]]
+        # The challenge league is the league poe.ninja tracks now that isn't Standard and isn't hardcore.
+        challenge = next(
+            (
+                league["name"]
+                for league in data["economyLeagues"]
+                if league["name"] != "Standard" and not league["hardcore"]
+            ),
+            None,
+        )
         slugs = {
             league["name"]: league["url"]
             for league in data["economyLeagues"] + data["oldEconomyLeagues"]
@@ -65,16 +73,18 @@ def _load_index() -> IndexCache:
             "Could not refresh the league list from poe.ninja", exc_info=True
         )
         return index_cache
-    index_cache.current_leagues = current
+    index_cache.challenge_league = challenge
     index_cache.slugs = slugs
     index_cache.fetched_at = time.monotonic()
-    logger.info("Loaded %d current leagues from poe.ninja", len(current))
+    logger.info(
+        "Loaded %d leagues from poe.ninja; challenge league: %s", len(slugs), challenge
+    )
     return index_cache
 
 
-def get_current_leagues() -> list[str]:
-    """The leagues poe.ninja tracks now; empty if it has never been reachable."""
-    return _load_index().current_leagues
+def get_challenge_league() -> str | None:
+    """The challenge league poe.ninja tracks now; None between leagues or if poe.ninja has never been reachable."""
+    return _load_index().challenge_league
 
 
 def fetch_ratios(league: str) -> CurrencyRatios:

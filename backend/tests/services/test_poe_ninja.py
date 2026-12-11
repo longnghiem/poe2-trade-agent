@@ -11,7 +11,7 @@ from app.services.poe_ninja import (
     IndexCache,
     MarketDataUnavailableError,
     fetch_ratios,
-    get_current_leagues,
+    get_challenge_league,
     get_ratios,
     get_utils_links,
     refresh_ratios,
@@ -19,17 +19,32 @@ from app.services.poe_ninja import (
 
 INDEX_REQUEST = httpx.Request("GET", INDEX_STATE_URL)
 EXCHANGE_REQUEST = httpx.Request("GET", EXCHANGE_URL)
-# Shortened answers in the shape poe.ninja gives.
+# Shortened answers in the shape poe.ninja gives. The league list is the one from during Runes of Aldur.
 INDEX_ANSWER = httpx.Response(
     200,
     json={
         "economyLeagues": [
-            {"name": "Standard", "url": "standard"},
-            {"name": "Hardcore", "url": "hardcore"},
+            {"name": "Standard", "url": "standard", "hardcore": False},
+            {"name": "Hardcore", "url": "hardcore", "hardcore": True},
+            {"name": "Runes of Aldur", "url": "runesofaldur", "hardcore": False},
+            {"name": "HC Runes of Aldur", "url": "runesofaldurhc", "hardcore": True},
         ],
         "oldEconomyLeagues": [
-            {"name": "Runes of Aldur", "url": "runesofaldur"},
-            {"name": "HC Runes of Aldur", "url": "runesofaldurhc"},
+            {"name": "Forbidden Rites", "url": "forbiddenrites", "hardcore": False},
+        ],
+    },
+    request=INDEX_REQUEST,
+)
+# poe.ninja's league list between two leagues.
+BETWEEN_LEAGUES_ANSWER = httpx.Response(
+    200,
+    json={
+        "economyLeagues": [
+            {"name": "Standard", "url": "standard", "hardcore": False},
+            {"name": "Hardcore", "url": "hardcore", "hardcore": True},
+        ],
+        "oldEconomyLeagues": [
+            {"name": "Runes of Aldur", "url": "runesofaldur", "hardcore": False},
         ],
     },
     request=INDEX_REQUEST,
@@ -206,21 +221,29 @@ def test_refresh_ratios_poe_ninja_down_nothing_cached_raises(
         refresh_ratios("Standard")
 
 
-def test_get_current_leagues_returns_economy_leagues(
+def test_get_challenge_league_skips_standard_and_hardcore(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_poe_ninja(monkeypatch, {INDEX_STATE_URL: INDEX_ANSWER})
 
-    assert get_current_leagues() == ["Standard", "Hardcore"]
+    assert get_challenge_league() == "Runes of Aldur"
 
 
-def test_get_current_leagues_within_an_hour_uses_cache(
+def test_get_challenge_league_between_leagues_returns_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_poe_ninja(monkeypatch, {INDEX_STATE_URL: BETWEEN_LEAGUES_ANSWER})
+
+    assert get_challenge_league() is None
+
+
+def test_get_challenge_league_within_an_hour_uses_cache(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls = fake_poe_ninja(monkeypatch, {INDEX_STATE_URL: INDEX_ANSWER})
-    get_current_leagues()
+    get_challenge_league()
 
-    get_current_leagues()
+    get_challenge_league()
 
     assert len(calls) == 1
 
