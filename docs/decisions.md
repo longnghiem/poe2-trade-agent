@@ -26,3 +26,14 @@
 - **Rejected:** an HttpOnly cookie (needs CSRF protection), a refresh-token setup (more code).
 - **Consequences:** an XSS bug could read the token. React escapes all text, and the app never renders user text as
   HTML.
+
+## 4. Market data: poe.ninja, read by the backend and kept in memory
+
+- **Decision:** the Utils page's prices come from poe.ninja's API (`/poe2/api/...`), which the backend reads with a
+  10 s timeout. Results are kept in memory per league; a failed read keeps the last good data, and only "nothing yet
+  and poe.ninja down" answers 503. Links to poe.ninja take the league's slug from its index-state.
+- **Why:** poe.ninja already supplies the league list; its API needs no key. Reading it on the server keeps it to a
+  few calls an hour, whatever the number of users. It isn't GGG, so decision 2 still holds.
+- **Consequences:** poe.ninja has no versioning or SLA ("the API exists to run the poe.ninja website"), so a change on
+  its side breaks the page until the parser is updated; the warnings in the log show it. A restart empties the
+  caches; they fill again on the first request.

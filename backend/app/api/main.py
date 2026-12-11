@@ -12,6 +12,7 @@ from app.api.routes import (
     templates,
     trade_links,
     users,
+    utils,
 )
 
 api_router = APIRouter()
@@ -24,3 +25,4 @@ api_router.include_router(templates.router)
 api_router.include_router(trade_links.router)
 api_router.include_router(library.router)
 api_router.include_router(notes.router)
+api_router.include_router(utils.router)

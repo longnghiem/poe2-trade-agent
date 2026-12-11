@@ -52,6 +52,9 @@ All routes start with `/api/v1`. 🔒 = needs a login token (`Authorization: Bea
 | GET | `/users/current_user` 🔒 | The logged-in user |
 | GET | `/mods?q=` 🔒 | Searches trade mods by text |
 | GET | `/leagues` 🔒 | Trade league names, from poe.ninja |
+| GET | `/utils/ratios?league=` 🔒 | Divine, Exalted and Chaos ratios of a league, both ways, from poe.ninja |
+| POST | `/utils/ratios/refresh?league=` 🔒 | Reads the ratios from poe.ninja again (at most once a minute) |
+| GET | `/utils/links?league=` 🔒 | poe.ninja's unique weapons page for the league, and Craft of Exile |
 | GET, POST | `/templates` 🔒 | Lists or creates your templates |
 | GET, PUT, DELETE | `/templates/{id}` 🔒 | Reads, replaces or deletes one of your templates |
 | POST | `/trade-links` 🔒 | Builds a trade site link from a search |
