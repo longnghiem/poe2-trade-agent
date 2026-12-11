@@ -2,6 +2,7 @@
 app.models registers all tables on SQLModel.metadata."""
 
 from app.models.mod import Mod, ModPublic
+from app.models.note import Note, NoteIn, NotePublic
 from app.models.template import (
     FolderRename,
     LibraryTemplatePublic,
@@ -32,6 +33,9 @@ __all__ = [
     "Token",
     "Mod",
     "ModPublic",
+    "Note",
+    "NoteIn",
+    "NotePublic",
     "ITEM_FILTERS",
     "FilterValue",
     "ModFilter",

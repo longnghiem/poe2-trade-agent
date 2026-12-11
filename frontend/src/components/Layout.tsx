@@ -71,6 +71,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <NavLink to="/library" className={navLinkClassName}>
             Library
           </NavLink>
+          <NavLink to="/utils" className={navLinkClassName}>
+            Utils
+          </NavLink>
         </nav>
         {/* The page's own list: the folders and tags on My templates, the categories in the Library. */}
         <Routes>

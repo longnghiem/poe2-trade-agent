@@ -104,3 +104,13 @@ export type ParsedTradeUrl = z.infer<typeof parsedTradeUrlSchema>
 
 /** The league names from `GET /leagues` (`read_leagues` in backend/app/api/routes/leagues.py). */
 export const leaguesSchema = z.array(z.string())
+
+/** A user's markdown note; matches `NotePublic` in backend/app/models/note.py. */
+export const noteSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type Note = z.infer<typeof noteSchema>

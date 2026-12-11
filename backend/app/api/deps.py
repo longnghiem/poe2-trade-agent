@@ -8,7 +8,7 @@ from sqlmodel import Session
 
 from app.core.db import engine
 from app.core.security import read_access_token
-from app.models import Template, User
+from app.models import Note, Template, User
 from app.services.turnstile import verify_turnstile_token
 
 
@@ -49,6 +49,21 @@ def get_owned_template_by_id(
 
 
 OwnedTemplate = Annotated[Template, Depends(get_owned_template_by_id)]
+
+
+def get_owned_note_by_id(
+    note_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
+) -> Note:
+    note = session.get(Note, note_id)
+    # Someone else's note gives the same answer, so nobody can find out that it exists.
+    if note is None or note.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Note not found"
+        )
+    return note
+
+
+OwnedNote = Annotated[Note, Depends(get_owned_note_by_id)]
 
 
 def get_public_template_by_id(template_id: uuid.UUID, session: SessionDep) -> Template:

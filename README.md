@@ -12,7 +12,7 @@ Live: https://poe.opisuomea.org
 ## Tech stack
 
 - **Backend:** Python 3.14, FastAPI, SQLModel, PostgreSQL, Alembic, PyJWT, pwdlib, httpx; uv; pytest, Ruff, mypy.
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zod; oxlint, Prettier.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zod, react-markdown (+ remark-gfm); oxlint, Prettier.
 - **Production:** one Docker image, Docker Compose, nginx, GitHub Actions, GHCR, AWS SSM, AWS CDK (Python).
 
 ## Local development
@@ -59,6 +59,8 @@ All routes start with `/api/v1`. 🔒 = needs a login token (`Authorization: Bea
 | GET | `/library?q=&category=&tag=&sort=` 🔒 | Public templates of everyone; `sort` is `new` or `votes` |
 | POST | `/library/{id}/copy` 🔒 | Copies a public template to your templates |
 | POST, DELETE | `/library/{id}/vote` 🔒 | Upvotes a public template, or removes your vote |
+| GET, POST | `/notes` 🔒 | Lists your notes (private, sorted by title) or creates one |
+| PUT, DELETE | `/notes/{id}` 🔒 | Replaces or deletes one of your notes |
 
 Running tests and linter
 

@@ -8,6 +8,7 @@ from app.api.routes import (
     leagues,
     library,
     mods,
+    notes,
     templates,
     trade_links,
     users,
@@ -22,3 +23,4 @@ api_router.include_router(leagues.router)
 api_router.include_router(templates.router)
 api_router.include_router(trade_links.router)
 api_router.include_router(library.router)
+api_router.include_router(notes.router)

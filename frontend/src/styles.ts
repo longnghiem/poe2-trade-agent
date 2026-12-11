@@ -282,3 +282,42 @@ export const pageTitleBlockCls = 'flex flex-1 flex-col gap-0.5'
 export const pageSubtitleCls = 'text-sm text-muted'
 export const librarySearchCls =
   'w-60 border border-line-strong bg-field px-3 py-2 text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+
+// Utils page
+// The sub page tabs under the title; the open one is underlined in gold.
+export const utilsTabsCls = 'mb-5 flex gap-1 border-b border-line'
+export const utilsTabCls =
+  '-mb-px border-b-2 border-transparent px-3 py-2 text-[15px] text-muted hover:text-fg'
+export const utilsTabActiveCls = '-mb-px border-b-2 border-gold px-3 py-2 text-[15px] text-fg'
+// Notes: the list on the left, the open note (or the editor) on the right.
+export const notesColumnsCls = 'grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]'
+export const noteListCls = 'flex flex-col gap-0.5'
+export const noteMainCls = 'flex min-w-0 flex-col gap-3 border border-line bg-panel p-5'
+export const noteHeaderCls = 'flex items-center gap-2'
+export const noteTitleCls = 'min-w-0 flex-1 font-heading text-2xl font-semibold text-gold-light'
+export const noteEditorCls = 'flex flex-col gap-4'
+// Write | Preview: the segment buttons, only as wide as they need.
+export const noteTabsCls = `${segmentGroupCls} w-56`
+export const noteTextareaCls =
+  'min-h-[420px] resize-y border border-line-strong bg-field px-3 py-2 font-mono text-sm text-gold placeholder:text-faint focus:border-teal focus:outline-none'
+export const notePreviewCls = 'min-h-[420px] border border-line-strong bg-field px-4 py-3'
+// A rendered note. Tailwind resets headings and lists, so they get their look back here, through selectors.
+export const noteMarkdownCls = [
+  'flex flex-col gap-3 leading-relaxed text-fg-soft',
+  '[&_h1]:font-heading [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:text-gold-light',
+  '[&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-teal-light',
+  '[&_h3]:font-semibold [&_h3]:text-fg-bright [&_strong]:text-fg-bright',
+  // Lists; checklist items have a checkbox instead of a bullet.
+  '[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6',
+  '[&_li:has(>input)]:list-none [&_input]:mr-1.5',
+  '[&_a]:text-teal-light [&_a]:underline [&_a:hover]:text-fg-bright',
+  '[&_code]:bg-box [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm',
+  '[&_pre]:overflow-x-auto [&_pre]:bg-box [&_pre]:p-3',
+  '[&_blockquote]:border-l-2 [&_blockquote]:border-line-strong [&_blockquote]:pl-3',
+  '[&_hr]:border-line',
+  '[&_table]:border-collapse [&_th]:border [&_th]:border-line [&_th]:px-2 [&_th]:py-1',
+  '[&_td]:border [&_td]:border-line [&_td]:px-2 [&_td]:py-1',
+].join(' ')
+// A template link in a note: gold like the user's own things; it opens the Open on Trade dialog.
+export const noteTemplateLinkCls = 'cursor-pointer text-gold underline hover:text-gold-light'
+export const noteTemplatePickerCls = `${selectCls} self-start text-sm`
