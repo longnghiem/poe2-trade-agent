@@ -1,6 +1,7 @@
 """Database tables and API data shapes. Every table class is imported here, so that importing
 app.models registers all tables on SQLModel.metadata."""
 
+from app.models.market import CurrencyRatios, UtilsLinks
 from app.models.mod import Mod, ModPublic
 from app.models.note import Note, NoteIn, NotePublic
 from app.models.template import (
@@ -36,6 +37,8 @@ __all__ = [
     "Note",
     "NoteIn",
     "NotePublic",
+    "CurrencyRatios",
+    "UtilsLinks",
     "ITEM_FILTERS",
     "FilterValue",
     "ModFilter",
