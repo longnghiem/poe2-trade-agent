@@ -6,6 +6,7 @@ Data: Exiled Exchange 2 (MIT, © 2020 Alexander Drozdov).
 
 import json
 import logging
+from typing import Any
 
 import httpx
 from sqlmodel import Session, delete
@@ -30,8 +31,12 @@ def download(url: str) -> str:
 
 def parse_stats_lines(lines: list[str]) -> list[Mod]:
     mods: dict[str, Mod] = {}
+    entries: list[dict[str, Any]] = []
     for line in lines:
         entry = json.loads(line)
+        # Stats whose text depends on the item type come as a group in "stats".
+        entries.extend(entry["stats"] if "stats" in entry else [entry])
+    for entry in entries:
         # A mod with a choice ("Allocates #") can't be searched without choosing;
         # the official list has one id per choice.
         if entry["trade"].get("option"):
