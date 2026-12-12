@@ -43,6 +43,7 @@ export const CATEGORY_OPTIONS: Option[] = [
   { value: 'weapon.twosword', label: 'Two Hand Sword' },
   { value: 'weapon.dagger', label: 'Dagger' },
   { value: 'weapon.claw', label: 'Claw' },
+  { value: 'weapon.trap', label: 'Trap' },
   { value: 'map.waystone', label: 'Waystone' },
   { value: 'map.tablet', label: 'Tablet' },
 ]
