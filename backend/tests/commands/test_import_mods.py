@@ -72,6 +72,23 @@ def test_parse_stats_lines_removes_duplicate_ids() -> None:
     assert len(mods) == 2
 
 
+def test_parse_stats_lines_reads_grouped_stats() -> None:
+    spirit_ids = {"explicit": ["explicit.stat_2704225257"]}
+    spirit = {"ref": "# to Spirit", "trade": {"ids": spirit_ids}}
+    group = {
+        "resolve": {"strat": "only-type"},
+        "stats": [json.loads(LIFE_LINE), spirit],
+    }
+
+    mods = command.parse_stats_lines([json.dumps(group)])
+
+    assert [mod.id for mod in mods] == [
+        "explicit.stat_3299347043",
+        "implicit.stat_3299347043",
+        "explicit.stat_2704225257",
+    ]
+
+
 def test_parse_stats_lines_skips_mods_with_a_choice() -> None:
     ids = {"enchant": ["enchant.stat_2954116742"]}
     line = json.dumps({"ref": "Allocates #", "trade": {"ids": ids, "option": True}})
