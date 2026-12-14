@@ -2,7 +2,10 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { pageTitleCls, utilsTabActiveCls, utilsTabCls, utilsTabsCls } from '../styles'
 
 /** The Utils page's sub pages, one tab each. */
-const UTILS_TABS: { to: string; label: string }[] = [{ to: '/utils/notes', label: 'Notes' }]
+const UTILS_TABS: { to: string; label: string }[] = [
+  { to: '/utils/notes', label: 'Notes' },
+  { to: '/utils/market', label: 'Market' },
+]
 
 /** Highlights the tab of the sub page you're on. */
 function tabClassName({ isActive }: { isActive: boolean }) {

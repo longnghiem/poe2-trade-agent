@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
+import { MarketPage } from './pages/MarketPage'
 import { MyTemplatesPage } from './pages/MyTemplatesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -37,6 +38,7 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route path="market" element={<MarketPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

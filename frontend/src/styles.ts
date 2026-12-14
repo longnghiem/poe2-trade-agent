@@ -321,3 +321,16 @@ export const noteMarkdownCls = [
 // A template link in a note: gold like the user's own things; it opens the Open on Trade dialog.
 export const noteTemplateLinkCls = 'cursor-pointer text-gold underline hover:text-gold-light'
 export const noteTemplatePickerCls = `${selectCls} self-start text-sm`
+
+// Utils → Market tab: panels in two columns on wide screens.
+export const marketSectionsCls = 'mt-3 grid items-start gap-5 lg:grid-cols-2'
+export const marketPanelCls = 'flex flex-col gap-3 border border-line bg-panel p-4'
+// A panel's title with its button (e.g. Refresh) at the right end.
+export const marketPanelHeaderCls = 'flex items-center justify-between gap-3'
+export const ratioListCls = 'flex flex-col'
+export const ratioRowCls =
+  'flex justify-between gap-4 border-b border-line py-1.5 text-sm text-fg-soft last:border-b-0'
+// Numbers from the market, in gold so they stand out.
+export const amountCls = 'font-mono text-gold'
+export const converterRowCls = 'grid grid-cols-[minmax(0,1fr)_160px] items-end gap-2'
+export const linkListCls = 'flex flex-col gap-2'
