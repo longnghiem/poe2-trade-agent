@@ -114,3 +114,24 @@ export const noteSchema = z.object({
   updated_at: z.string(),
 })
 export type Note = z.infer<typeof noteSchema>
+
+/** The six Divine, Exalted and Chaos ratios of a league; matches `CurrencyRatios` in backend/app/models/market.py. */
+export const currencyRatiosSchema = z.object({
+  league: z.string(),
+  divine_to_exalted: z.number(),
+  exalted_to_divine: z.number(),
+  divine_to_chaos: z.number(),
+  chaos_to_divine: z.number(),
+  exalted_to_chaos: z.number(),
+  chaos_to_exalted: z.number(),
+  // When the backend read the numbers from poe.ninja, as an ISO date-time in UTC.
+  fetched_at: z.string(),
+})
+export type CurrencyRatios = z.infer<typeof currencyRatiosSchema>
+
+/** Links to other trade sites for a league; matches `UtilsLinks` in backend/app/models/market.py. */
+export const utilsLinksSchema = z.object({
+  poe_ninja_url: z.string(),
+  craft_of_exile_url: z.string(),
+})
+export type UtilsLinks = z.infer<typeof utilsLinksSchema>
