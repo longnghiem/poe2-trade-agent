@@ -15,17 +15,14 @@ import {
   statusErrorTextCls,
 } from '../styles'
 
-/** The six rows: each pair both ways, and where its value comes from. */
+/** The three rows: each pair from the more valuable currency, and where its value comes from. */
 const RATIO_ROWS: { from: Currency; to: Currency; value: (ratios: CurrencyRatios) => number }[] = [
   { from: 'divine', to: 'exalted', value: (ratios) => ratios.divine_to_exalted },
-  { from: 'exalted', to: 'divine', value: (ratios) => ratios.exalted_to_divine },
   { from: 'divine', to: 'chaos', value: (ratios) => ratios.divine_to_chaos },
-  { from: 'chaos', to: 'divine', value: (ratios) => ratios.chaos_to_divine },
-  { from: 'exalted', to: 'chaos', value: (ratios) => ratios.exalted_to_chaos },
   { from: 'chaos', to: 'exalted', value: (ratios) => ratios.chaos_to_exalted },
 ]
 
-/** The league's Divine, Exalted and Chaos ratios, each pair both ways, with the time of the data and a Refresh button. */
+/** The league's Divine, Exalted and Chaos ratios, one row per pair, with the time of the data and a Refresh button. */
 export function CurrencyRatiosPanel({ league }: { league: string }) {
   const ratiosQuery = useCurrencyRatios(league)
   const refreshMutation = useRefreshCurrencyRatios()
