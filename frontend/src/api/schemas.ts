@@ -164,3 +164,46 @@ export const uniquePriceSchema = z.object({
   change_7d: z.number().nullable(),
 })
 export type UniquePrice = z.infer<typeof uniquePriceSchema>
+
+/** A unique whose price may depend strongly on one mod's roll; matches `PriceRangeCandidate` in backend/app/models/market.py. */
+export const priceRangeCandidateSchema = z.object({
+  // The name and the base type, e.g. "Rite of Passage Golden Charm"; the trade links search for it.
+  item_name: z.string(),
+  name: z.string(),
+  unique_type: uniqueTypeSchema,
+  // The mod whose roll matters, with its range, e.g. "+(10-20) to Strength".
+  mod_text: z.string(),
+  roll_low: z.number(),
+  roll_high: z.number(),
+  score: z.number(),
+  // poe.ninja's one price for every roll, in Divine Orbs.
+  price_divine: z.number(),
+  listing_count: z.number(),
+  // The trade links for a low and a high roll; null when the mod can't be searched by one roll.
+  worst_url: z.string().nullable(),
+  best_url: z.string().nullable(),
+  worst_max: z.number().nullable(),
+  best_min: z.number().nullable(),
+})
+export type PriceRangeCandidate = z.infer<typeof priceRangeCandidateSchema>
+
+/** What the page sends to save a confirmed price range; matches `ConfirmedPriceRangeIn` in backend/app/models/confirmed_range.py. */
+export const confirmedPriceRangeInputSchema = z.object({
+  league: z.string(),
+  item_name: z.string(),
+  mod_text: z.string(),
+  // The cheapest low roll and the cheapest high roll the user saw on the trade site.
+  low_price: z.number(),
+  high_price: z.number(),
+  currency: z.enum(['divine', 'exalted', 'chaos']),
+  note: z.string().nullable(),
+})
+export type ConfirmedPriceRangeInput = z.infer<typeof confirmedPriceRangeInputSchema>
+
+/** A saved confirmed price range; matches `ConfirmedPriceRangePublic` in backend/app/models/confirmed_range.py. */
+export const confirmedPriceRangeSchema = confirmedPriceRangeInputSchema.extend({
+  id: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type ConfirmedPriceRange = z.infer<typeof confirmedPriceRangeSchema>

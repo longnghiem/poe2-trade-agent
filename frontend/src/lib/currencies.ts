@@ -11,6 +11,13 @@ export const CURRENCY_LABELS: Record<Currency, string> = {
   chaos: 'Chaos Orb',
 }
 
+/** The short names traders use, for prices in tables: "89–590 div". */
+export const CURRENCY_SHORT_LABELS: Record<Currency, string> = {
+  divine: 'div',
+  exalted: 'ex',
+  chaos: 'chaos',
+}
+
 /** `amount` of `from` in `to`: converted to Divine Orbs first, then to the target, using {@link CurrencyRatios}. */
 export function convertCurrency(
   amount: number,
