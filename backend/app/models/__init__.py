@@ -1,6 +1,18 @@
 """Database tables and API data shapes. Every table class is imported here, so that importing
 app.models registers all tables on SQLModel.metadata."""
 
+from app.models.confirmed_range import (
+    ConfirmedPriceRange,
+    ConfirmedPriceRangeIn,
+    ConfirmedPriceRangePublic,
+)
+from app.models.market import (
+    CurrencyRatios,
+    PriceRangeCandidate,
+    UniquePrice,
+    UniqueType,
+    UtilsLinks,
+)
 from app.models.mod import Mod, ModPublic
 from app.models.note import Note, NoteIn, NotePublic
 from app.models.template import (
@@ -36,6 +48,14 @@ __all__ = [
     "Note",
     "NoteIn",
     "NotePublic",
+    "CurrencyRatios",
+    "UtilsLinks",
+    "UniquePrice",
+    "UniqueType",
+    "PriceRangeCandidate",
+    "ConfirmedPriceRange",
+    "ConfirmedPriceRangeIn",
+    "ConfirmedPriceRangePublic",
     "ITEM_FILTERS",
     "FilterValue",
     "ModFilter",

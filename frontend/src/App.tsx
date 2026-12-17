@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth'
 import { Layout } from './components/Layout'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
+import { MarketPage } from './pages/MarketPage'
 import { MyTemplatesPage } from './pages/MyTemplatesPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -28,7 +29,8 @@ export default function App() {
           <Route path="/templates/:id/edit" element={<TemplateEditorPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/utils" element={<UtilsPage />}>
-            <Route index element={<Navigate to="notes" replace />} />
+            <Route index element={<Navigate to="market" replace />} />
+            <Route path="market" element={<MarketPage />} />
             <Route
               path="notes"
               element={

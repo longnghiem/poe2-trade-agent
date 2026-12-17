@@ -114,3 +114,96 @@ export const noteSchema = z.object({
   updated_at: z.string(),
 })
 export type Note = z.infer<typeof noteSchema>
+
+/** The six Divine, Exalted and Chaos ratios of a league; matches `CurrencyRatios` in backend/app/models/market.py. */
+export const currencyRatiosSchema = z.object({
+  league: z.string(),
+  divine_to_exalted: z.number(),
+  exalted_to_divine: z.number(),
+  divine_to_chaos: z.number(),
+  chaos_to_divine: z.number(),
+  exalted_to_chaos: z.number(),
+  chaos_to_exalted: z.number(),
+  // When the backend read the numbers from poe.ninja, as an ISO date-time in UTC.
+  fetched_at: z.string(),
+})
+export type CurrencyRatios = z.infer<typeof currencyRatiosSchema>
+
+/** Links to other trade sites for a league; matches `UtilsLinks` in backend/app/models/market.py. */
+export const utilsLinksSchema = z.object({
+  poe_ninja_url: z.string(),
+  craft_of_exile_url: z.string(),
+})
+export type UtilsLinks = z.infer<typeof utilsLinksSchema>
+
+/** poe.ninja's unique categories; matches `UniqueType` in backend/app/models/market.py. */
+export const uniqueTypeSchema = z.enum([
+  'UniqueWeapons',
+  'UniqueArmours',
+  'UniqueAccessories',
+  'UniqueFlasks',
+  'UniqueJewels',
+  'UniqueCharms',
+  'UniqueTablets',
+])
+export type UniqueType = z.infer<typeof uniqueTypeSchema>
+
+/** One unique on one base type; matches `UniquePrice` in backend/app/models/market.py. */
+export const uniquePriceSchema = z.object({
+  // The name and the base type, e.g. "Redbeak Shortsword"; unique within a category.
+  item_name: z.string(),
+  name: z.string(),
+  base_type: z.string(),
+  icon: z.string().nullable(),
+  price_divine: z.number(),
+  // Listings on the trade site, not sales.
+  listing_count: z.number(),
+  // price_divine × listing_count, in Divine Orbs.
+  market_value: z.number(),
+  // The price change over the last 7 days, in %.
+  change_7d: z.number().nullable(),
+})
+export type UniquePrice = z.infer<typeof uniquePriceSchema>
+
+/** A unique whose price may depend strongly on one mod's roll; matches `PriceRangeCandidate` in backend/app/models/market.py. */
+export const priceRangeCandidateSchema = z.object({
+  // The name and the base type, e.g. "Rite of Passage Golden Charm"; the trade links search for it.
+  item_name: z.string(),
+  name: z.string(),
+  unique_type: uniqueTypeSchema,
+  // The mod whose roll matters, with its range, e.g. "+(10-20) to Strength".
+  mod_text: z.string(),
+  roll_low: z.number(),
+  roll_high: z.number(),
+  score: z.number(),
+  // poe.ninja's one price for every roll, in Divine Orbs.
+  price_divine: z.number(),
+  listing_count: z.number(),
+  // The trade links for a low and a high roll; null when the mod can't be searched by one roll.
+  worst_url: z.string().nullable(),
+  best_url: z.string().nullable(),
+  worst_max: z.number().nullable(),
+  best_min: z.number().nullable(),
+})
+export type PriceRangeCandidate = z.infer<typeof priceRangeCandidateSchema>
+
+/** What the page sends to save a confirmed price range; matches `ConfirmedPriceRangeIn` in backend/app/models/confirmed_range.py. */
+export const confirmedPriceRangeInputSchema = z.object({
+  league: z.string(),
+  item_name: z.string(),
+  mod_text: z.string(),
+  // The cheapest low roll and the cheapest high roll the user saw on the trade site.
+  low_price: z.number(),
+  high_price: z.number(),
+  currency: z.enum(['divine', 'exalted', 'chaos']),
+  note: z.string().nullable(),
+})
+export type ConfirmedPriceRangeInput = z.infer<typeof confirmedPriceRangeInputSchema>
+
+/** A saved confirmed price range; matches `ConfirmedPriceRangePublic` in backend/app/models/confirmed_range.py. */
+export const confirmedPriceRangeSchema = confirmedPriceRangeInputSchema.extend({
+  id: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type ConfirmedPriceRange = z.infer<typeof confirmedPriceRangeSchema>

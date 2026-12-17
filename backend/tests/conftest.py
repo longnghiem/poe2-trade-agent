@@ -20,6 +20,9 @@ else:
         database=f"{dev_url.database}_test"
     ).render_as_string(hide_password=False)
 
+# No test may call poe.ninja, so the hourly job doesn't start with the app.
+settings.RATIO_JOB_ENABLED = False
+
 from app.api.deps import get_turnstile_verifier  # noqa: E402
 from app.core.db import engine  # noqa: E402
 from app.main import app  # noqa: E402

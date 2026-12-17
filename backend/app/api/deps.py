@@ -8,7 +8,7 @@ from sqlmodel import Session
 
 from app.core.db import engine
 from app.core.security import read_access_token
-from app.models import Note, Template, User
+from app.models import ConfirmedPriceRange, Note, Template, User
 from app.services.turnstile import verify_turnstile_token
 
 
@@ -64,6 +64,23 @@ def get_owned_note_by_id(
 
 
 OwnedNote = Annotated[Note, Depends(get_owned_note_by_id)]
+
+
+def get_owned_confirmed_range_by_id(
+    range_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
+) -> ConfirmedPriceRange:
+    confirmed = session.get(ConfirmedPriceRange, range_id)
+    # Someone else's entry gives the same answer, so nobody can find out that it exists.
+    if confirmed is None or confirmed.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Price range not found"
+        )
+    return confirmed
+
+
+OwnedConfirmedRange = Annotated[
+    ConfirmedPriceRange, Depends(get_owned_confirmed_range_by_id)
+]
 
 
 def get_public_template_by_id(template_id: uuid.UUID, session: SessionDep) -> Template:

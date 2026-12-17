@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     # The browser stores the token in localStorage.
     JWT_EXPIRE_DAYS: int = 7
     TURNSTILE_SECRET_KEY: str
+    # Read the currency ratios from poe.ninja every hour while the app runs. The tests turn it off.
+    RATIO_JOB_ENABLED: bool = True
 
 
 settings = Settings()  # type: ignore[call-arg]  # pydantic-settings fills DATABASE_URL from the environment
