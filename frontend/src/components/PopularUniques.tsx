@@ -76,38 +76,38 @@ export function PopularUniques({ league }: { league: string }) {
       <div className={tableScrollCls}>
         <table className={tableCls}>
           <thead>
-          <tr>
-            <th className={tableHeadCellCls}>Item</th>
-            <th className={tableHeadNumberCellCls}>Price (div)</th>
-            <th className={tableHeadNumberCellCls}>Listed</th>
-            <th className={tableHeadNumberCellCls}>Market value (div)</th>
-            <th className={tableHeadNumberCellCls}>7 days</th>
-          </tr>
+            <tr>
+              <th className={tableHeadCellCls}>Item</th>
+              <th className={tableHeadNumberCellCls}>Price (div)</th>
+              <th className={tableHeadNumberCellCls}>Listed</th>
+              <th className={tableHeadNumberCellCls}>Market value (div)</th>
+              <th className={tableHeadNumberCellCls}>7 days</th>
+            </tr>
           </thead>
           <tbody>
-          {rows.map((row) => (
-            <tr key={row.item_name}>
-              <td className={tableCellCls}>
-                <div className={uniqueItemCls}>
-                  {row.icon ? (
-                    <img src={row.icon} alt="" loading="lazy" className={uniqueIconCls} />
-                  ) : (
-                    <div className={uniqueIconCls} />
-                  )}
-                  <div>
-                    <div className={uniqueNameCls}>{row.name}</div>
-                    <div className={hintTextCls}>{row.base_type}</div>
+            {rows.map((row) => (
+              <tr key={row.item_name}>
+                <td className={tableCellCls}>
+                  <div className={uniqueItemCls}>
+                    {row.icon ? (
+                      <img src={row.icon} alt="" loading="lazy" className={uniqueIconCls} />
+                    ) : (
+                      <div className={uniqueIconCls} />
+                    )}
+                    <div>
+                      <div className={uniqueNameCls}>{row.name}</div>
+                      <div className={hintTextCls}>{row.base_type}</div>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td className={tableNumberCellCls}>{formatDivine(row.price_divine)}</td>
-              <td className={tableNumberCellCls}>{row.listing_count.toLocaleString('en-US')}</td>
-              <td className={tableNumberCellCls}>{formatDivine(row.market_value)}</td>
-              <td className={changeCellCls(row.change_7d)}>
-                {row.change_7d === null ? '–' : formatChange(row.change_7d)}
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td className={tableNumberCellCls}>{formatDivine(row.price_divine)}</td>
+                <td className={tableNumberCellCls}>{row.listing_count.toLocaleString('en-US')}</td>
+                <td className={tableNumberCellCls}>{formatDivine(row.market_value)}</td>
+                <td className={changeCellCls(row.change_7d)}>
+                  {row.change_7d === null ? '–' : formatChange(row.change_7d)}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -129,7 +129,7 @@ export function PopularUniques({ league }: { league: string }) {
             onChange={(event) =>
               setUniqueType(
                 UNIQUE_TYPE_OPTIONS.find((option) => option.value === event.target.value)?.value ??
-                'UniqueWeapons',
+                  'UniqueWeapons',
               )
             }
           >
@@ -159,7 +159,7 @@ export function PopularUniques({ league }: { league: string }) {
             onChange={(event) =>
               setSortBy(
                 UNIQUE_SORT_OPTIONS.find((option) => option.value === event.target.value)?.value ??
-                'market_value',
+                  'market_value',
               )
             }
           >
