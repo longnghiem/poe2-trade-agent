@@ -1,17 +1,18 @@
-"""The Utils page's market data: currency ratios and links to other trade sites."""
+"""The Utils page's market data: currency ratios, unique prices and links to other trade sites."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.deps import get_current_user
-from app.models import CurrencyRatios, UtilsLinks
+from app.models import CurrencyRatios, UniquePrice, UniqueType, UtilsLinks
 from app.services.poe_ninja import (
     MarketDataUnavailableError,
     get_ratios,
     get_utils_links,
     refresh_ratios,
 )
+from app.services.unique_prices import get_unique_prices
 
 # Every route of the Utils page needs a login.
 router = APIRouter(
@@ -23,6 +24,9 @@ LeagueQuery = Annotated[str, Query(min_length=1, max_length=100)]
 
 RATIOS_UNAVAILABLE = (
     "Currency prices aren't available right now. Try again in a few minutes."
+)
+UNIQUES_UNAVAILABLE = (
+    "Unique prices aren't available right now. Try again in a few minutes."
 )
 
 
@@ -52,3 +56,18 @@ def refresh_ratios_now(league: LeagueQuery) -> CurrencyRatios:
 def read_links(league: LeagueQuery) -> UtilsLinks:
     """Links to poe.ninja's unique weapons for the league, and to Craft of Exile."""
     return get_utils_links(league)
+
+
+@router.get("/uniques")
+def read_unique_prices(
+    league: LeagueQuery,
+    # The URL says "type"; the Python name avoids hiding the built-in type().
+    unique_type: Annotated[UniqueType, Query(alias="type")],
+) -> list[UniquePrice]:
+    """Every unique of one category, the highest market value (price × listings) first."""
+    try:
+        return get_unique_prices(league, unique_type)
+    except MarketDataUnavailableError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=UNIQUES_UNAVAILABLE
+        ) from None
