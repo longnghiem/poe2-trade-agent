@@ -334,3 +334,30 @@ export const ratioRowCls =
 export const amountCls = 'font-mono text-gold'
 export const converterRowCls = 'grid grid-cols-[minmax(0,1fr)_160px] items-end gap-2'
 export const linkListCls = 'flex flex-col gap-2'
+// A section across the full width, below the panels: its title, its controls in one row, then a table.
+export const marketWideSectionCls = `mt-5 ${marketPanelCls}`
+export const marketControlsCls = 'flex flex-wrap items-end gap-3'
+// Popular uniques: the item's picture left of its name and base type; an empty box of the same size when it has none.
+export const uniqueItemCls = 'flex items-center gap-3'
+export const uniqueIconCls = 'h-10 w-10 shrink-0 object-contain'
+// The unique's name, bold above its base type.
+export const uniqueNameCls = 'font-semibold text-fg'
+// The 7-day change: faint when small, teal (up) or red (down) when big, bold on a tinted background when huge.
+const changeCellBaseCls = 'border-b border-line px-2 py-1.5 text-right font-mono whitespace-nowrap'
+export const changeCellSmallCls = `${changeCellBaseCls} text-faint`
+export const changeCellUpCls = `${changeCellBaseCls} text-teal-light`
+export const changeCellDownCls = `${changeCellBaseCls} text-danger`
+export const changeCellHugeUpCls = `${changeCellBaseCls} bg-teal-dark font-semibold text-teal-light`
+export const changeCellHugeDownCls = `${changeCellBaseCls} bg-danger-bg font-semibold text-danger`
+
+// Tables: they scroll sideways on narrow screens instead of widening the page.
+export const tableScrollCls = 'overflow-x-auto'
+export const tableCls = 'w-full border-collapse text-sm'
+export const tableHeadCellCls =
+  'border-b border-line-strong px-2 py-1.5 text-left text-[11px] font-normal tracking-[.08em] text-faint uppercase'
+export const tableHeadNumberCellCls =
+  'border-b border-line-strong px-2 py-1.5 text-right text-[11px] font-normal tracking-[.08em] text-faint uppercase'
+export const tableCellCls = 'border-b border-line px-2 py-1.5 text-fg-soft'
+// Numbers from the market: right-aligned, in gold like amountCls.
+export const tableNumberCellCls =
+  'border-b border-line px-2 py-1.5 text-right font-mono whitespace-nowrap text-gold'

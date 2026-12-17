@@ -1,11 +1,13 @@
 import { CurrencyRatiosPanel } from '../components/CurrencyRatiosPanel'
+import { PopularUniques } from '../components/PopularUniques'
 import { PriceConverter } from '../components/PriceConverter'
 import { TradeSiteLinks } from '../components/TradeSiteLinks'
 import { useCurrencyRatios } from '../hooks/useUtils'
 import { useLeague } from '../league/useLeague'
 import { hintTextCls, marketSectionsCls } from '../styles'
 
-/** The Utils page's Market tab: currency ratios, a converter and links for the league picked in the sidebar. */
+/** The Utils page's Market tab for the league picked in the sidebar: currency ratios, a converter, links and the
+ * popular uniques. */
 export function MarketPage() {
   const { league } = useLeague()
   // The converter needs the ratios; it shares the ratios panel's request.
@@ -21,6 +23,7 @@ export function MarketPage() {
         {ratios && <PriceConverter ratios={ratios} />}
         <TradeSiteLinks league={league} />
       </div>
+      <PopularUniques league={league} />
     </>
   )
 }

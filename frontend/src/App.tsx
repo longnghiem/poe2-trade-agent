@@ -29,7 +29,8 @@ export default function App() {
           <Route path="/templates/:id/edit" element={<TemplateEditorPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/utils" element={<UtilsPage />}>
-            <Route index element={<Navigate to="notes" replace />} />
+            <Route index element={<Navigate to="market" replace />} />
+            <Route path="market" element={<MarketPage />} />
             <Route
               path="notes"
               element={
@@ -38,7 +39,6 @@ export default function App() {
                 </Suspense>
               }
             />
-            <Route path="market" element={<MarketPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

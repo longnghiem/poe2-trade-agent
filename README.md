@@ -105,7 +105,7 @@ Checks (all must pass before a commit):
 
 ```bash
 npm run lint          # oxlint
-npm run format:check  # Prettier; `npm run format` fixes the files
+npm run format        # Prettier
 npm run build         # type check and production build into dist/
 ```
 
