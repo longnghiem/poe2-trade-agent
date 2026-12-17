@@ -7,7 +7,8 @@ override any generic best-practice advice.
 
 A website for saving Path of Exile 2 trade searches as templates. The app only
 **builds** links to the official trade site
-(`https://www.pathofexile.com/trade2/search/poe2/<league>?q=<URL-encoded JSON>`);
+(`https://pathofexile2.com/trade/search/poe2/<league>/<H4sI…>`: the search JSON,
+gzip-compressed, then Base64url-encoded);
 the browser opens them. The backend never calls GGG's servers. The owner is
 learning Python with this project, so prefer simple, idiomatic code over clever code.
 

@@ -9,12 +9,14 @@
 - **Consequences:** the two apps share 1 GB of memory (198 MB available after the first deploy); if it gets slow,
   change to `t3.small`. A broken nginx file stops both sites, so always `nginx -t` first.
 
-## 2. Trade links: `?q=` links that the browser opens
+## 2. Trade links: links that the browser opens
 
-- **Decision:** the app builds `https://www.pathofexile.com/trade2/search/poe2/<league>?q=<JSON>` links, and the
-  user's browser opens them. The backend never calls GGG's servers. Pasted `?q=` and `H4sI…` links are both read.
-- **Why:** no rate limits, nothing against GGG's terms; Exiled Exchange 2 builds links the same way. Self-made `H4sI…`
-  links were rejected by the site.
+- **Decision:** the app builds `https://pathofexile2.com/trade/search/poe2/<league>/<H4sI…>` links (the search
+  JSON, gzip-compressed, then Base64url-encoded, as in the site's own links), and the user's browser opens them. The
+  backend never calls GGG's servers. Pasted links are read in both the new form and the old
+  `https://www.pathofexile.com/trade2/search/poe2/<league>?q=<JSON>` or `…/<H4sI…>` forms.
+- **Why:** no rate limits, nothing against GGG's terms. The site moved to pathofexile2.com, and its links carry the
+  search as `H4sI…`. (On the old site, self-made `H4sI…` links were rejected, so the app built `?q=` links then.)
 - **Consequences:** GGG can change the format. Templates are stored as plain fields, so only the link builder would
   change.
 

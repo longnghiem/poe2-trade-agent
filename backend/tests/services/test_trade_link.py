@@ -1,5 +1,6 @@
+import base64
+import gzip
 import json
-from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -42,37 +43,34 @@ BODY_ARMOUR = TradeSearch(
 
 def test_build_trade_request_full_search() -> None:
     assert build_trade_request(BODY_ARMOUR) == {
-        "query": {
-            "status": {"option": "securable"},
-            "stats": [
-                {
-                    "type": "and",
-                    "value": {},
-                    "filters": [
-                        {"id": "pseudo.pseudo_total_life", "value": {"min": 200}},
-                        {"id": "explicit.stat_1", "value": {"min": 1, "max": 5}},
-                    ],
-                },
-                {
-                    "type": "count",
-                    "value": {"min": 2},
-                    "filters": [
-                        {"id": "explicit.stat_2", "value": {"min": 30}},
-                        {"id": "explicit.stat_3", "value": {"min": 30}},
-                    ],
-                },
-                {
-                    "type": "weight",
-                    "value": {"min": 100},
-                    "filters": [{"id": "explicit.stat_4", "value": {"weight": 1.5}}],
-                },
-            ],
-            "filters": {
-                "type_filters": {"filters": {"category": {"option": "armour.chest"}}},
-                "trade_filters": {"filters": {"price": {"max": 5, "option": "divine"}}},
+        "status": {"option": "securable"},
+        "stats": [
+            {
+                "type": "and",
+                "value": {},
+                "filters": [
+                    {"id": "pseudo.pseudo_total_life", "value": {"min": 200}},
+                    {"id": "explicit.stat_1", "value": {"min": 1, "max": 5}},
+                ],
             },
+            {
+                "type": "count",
+                "value": {"min": 2},
+                "filters": [
+                    {"id": "explicit.stat_2", "value": {"min": 30}},
+                    {"id": "explicit.stat_3", "value": {"min": 30}},
+                ],
+            },
+            {
+                "type": "weight",
+                "value": {"min": 100},
+                "filters": [{"id": "explicit.stat_4", "value": {"weight": 1.5}}],
+            },
+        ],
+        "filters": {
+            "type_filters": {"filters": {"category": {"option": "armour.chest"}}},
+            "trade_filters": {"filters": {"price": {"max": 5, "option": "divine"}}},
         },
-        "sort": {"price": "asc"},
     }
 
 
@@ -90,7 +88,7 @@ def test_build_trade_request_item_filters() -> None:
     )
 
     # The category joins ilvl in type_filters; dex has no value, so it's left out.
-    assert build_trade_request(search)["query"]["filters"] == {
+    assert build_trade_request(search)["filters"] == {
         "type_filters": {
             "filters": {"ilvl": {"min": 60}, "category": {"option": "armour.boots"}}
         },
@@ -105,7 +103,7 @@ def test_build_trade_request_leaves_out_empty_values() -> None:
 
     query = build_trade_request(
         TradeSearch(stat_groups=[StatGroup(mod_filters=[doomsayer])])
-    )["query"]
+    )
 
     assert query["stats"] == [
         {
@@ -118,7 +116,7 @@ def test_build_trade_request_leaves_out_empty_values() -> None:
 
 
 def test_build_trade_request_price_without_currency() -> None:
-    query = build_trade_request(TradeSearch(max_price=5))["query"]
+    query = build_trade_request(TradeSearch(max_price=5))
 
     assert query["filters"] == {"trade_filters": {"filters": {"price": {"max": 5}}}}
 
@@ -134,7 +132,7 @@ def test_build_trade_request_search_text_rarity_and_new_filters() -> None:
         },
     )
 
-    query = build_trade_request(search)["query"]
+    query = build_trade_request(search)
 
     assert query["term"] == "Obliterator Bow"
     # Item level, category and rarity share the type_filters group.
@@ -151,7 +149,7 @@ def test_build_trade_request_search_text_rarity_and_new_filters() -> None:
 
 
 def test_build_trade_request_leaves_out_empty_search_text_and_rarity() -> None:
-    query = build_trade_request(TradeSearch(search_text="", rarity=""))["query"]
+    query = build_trade_request(TradeSearch(search_text="", rarity=""))
 
     assert "term" not in query
     assert query["filters"] == {}
@@ -159,7 +157,7 @@ def test_build_trade_request_leaves_out_empty_search_text_and_rarity() -> None:
 
 @pytest.mark.parametrize(("corrupted", "option"), [(True, "true"), (False, "false")])
 def test_build_trade_request_corrupted(corrupted: bool, option: str) -> None:
-    query = build_trade_request(TradeSearch(corrupted=corrupted))["query"]
+    query = build_trade_request(TradeSearch(corrupted=corrupted))
 
     assert query["filters"] == {
         "misc_filters": {"filters": {"corrupted": {"option": option}}}
@@ -167,7 +165,7 @@ def test_build_trade_request_corrupted(corrupted: bool, option: str) -> None:
 
 
 def test_build_trade_request_any_corrupted_is_left_out() -> None:
-    query = build_trade_request(TradeSearch(corrupted=None))["query"]
+    query = build_trade_request(TradeSearch(corrupted=None))
 
     assert query["filters"] == {}
 
@@ -175,8 +173,9 @@ def test_build_trade_request_any_corrupted_is_left_out() -> None:
 def test_build_trade_url_encodes_league_and_search() -> None:
     url = build_trade_url("Runes of Aldur", BODY_ARMOUR)
 
-    assert url.startswith(
-        "https://www.pathofexile.com/trade2/search/poe2/Runes%20of%20Aldur?q=%7B%22"
-    )
-    [q] = parse_qs(urlsplit(url).query)["q"]
-    assert json.loads(q) == build_trade_request(BODY_ARMOUR)
+    # "H4sI" is how every gzip-compressed, Base64-encoded search starts, as on the site.
+    prefix = "https://pathofexile2.com/trade/search/poe2/Runes%20of%20Aldur/H4sI"
+    assert url.startswith(prefix)
+    state = url.rsplit("/", 1)[1]
+    compressed = base64.urlsafe_b64decode(state + "=" * (-len(state) % 4))
+    assert json.loads(gzip.decompress(compressed)) == build_trade_request(BODY_ARMOUR)

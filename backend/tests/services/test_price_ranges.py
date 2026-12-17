@@ -1,6 +1,4 @@
-import json
 import time
-from urllib.parse import unquote
 
 import pytest
 from sqlmodel import Session
@@ -21,6 +19,7 @@ from app.services.price_ranges import (
     roll_ranges,
     trade_text,
 )
+from app.services.trade_url_parser import read_trade_url
 from app.services.unique_prices import UniqueLine
 
 LEAGUE = "Runes of Aldur"
@@ -77,8 +76,8 @@ def add_strength_stat(db: Session) -> None:
 
 
 def search_of(url: str) -> dict[str, object]:
-    """The search JSON in a trade link's ?q=."""
-    query: dict[str, object] = json.loads(unquote(url.split("?q=")[1]))["query"]
+    """The search JSON in a trade link."""
+    _league, query = read_trade_url(url)
     return query
 
 
@@ -257,7 +256,7 @@ def test_find_candidates_builds_two_links(
     assert (candidate.worst_max, candidate.best_min) == (24, 36)
     assert candidate.worst_url is not None
     assert candidate.best_url is not None
-    assert "/poe2/Runes%20of%20Aldur?q=" in candidate.worst_url
+    assert "/poe2/Runes%20of%20Aldur/H4sI" in candidate.worst_url
     worst = search_of(candidate.worst_url)
     best = search_of(candidate.best_url)
     assert worst["term"] == best["term"] == "Headhunter Heavy Belt"
