@@ -8,13 +8,24 @@ from app.services.trade_url_parser import (
     skipped_parts,
 )
 
-# Copied from the trade site: life at least 200, and 2 of 3 resistances at least 30.
+# Copied from the trade site at its old address: life at least 200, and 2 of 3 resistances at least 30.
 SITE_LINK = (
     "https://www.pathofexile.com/trade2/search/poe2/Runes%20of%20Aldur/"
     "H4sIAAAAAAAAA6WR22oDIRCG3-W_lrBRE1lfpYRgV9MK7gEdQ5bFdy8m5FCS0kLnao7fDP8sSGQoJ-gF"
     "40R-HKBhhhmFnSsJ-m0BzZM75y0YDj6Qi5eCt9Bwpyn4ztOqDuwFb1shVSMFGI4mZFfZvR-gedMUBuuT"
     "eQ_OQh9MSK7sClt-g0rOm4arlssnqHjFZK9PE4pvuORS_Yey3qq1UFvxV8qOXfXrxjzQsyqlttwEuKi9"
     "f4gf3M6Q-xjj_P1dsR9zXHWfLhFKKQwUjf0JMUXf3ZcPOQSG3pygN-yGrNlS7QvQcyvkHwIAAA"
+)
+
+# Copied from the site after it moved to pathofexile2.com: a ring search, weighted mods at least 250.
+NEW_SITE_LINK = (
+    "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/"
+    "H4sIAAAAAAAAA53U62qDMBQA4Hc5v0XOJVdfZYziXNYF7AVNt5Xiuw_bsmlR0PorJnycnOTkXKBNZTq1"
+    "UFzgcEzxsIcC2lCdmvKtDtBl1_UWipcLpPMxQAHfIW4_E2TwEesUmttafIcC4u5YxyqmvDcb8WSV86QY"
+    "Mvgq61Pog9x1wV2X3Vn4GTLSVkjQGrWKKTQWDStex8hqpZTW2qxigsLao3FuiqnZTTIjsvXTm6TZaGJZ"
+    "96nZVYyMJbFGVjL2SN4Zq3GKyT8bX_fi3B6qZGluY_Zkbotrchxt8ZE8niSLcoa1XxltIXvIjb0XZVHJ"
+    "FMN8_gqehs-9AmFDDknU5JvDXM9DpxV5pJWOxHpF5GQyIM1D40iEcbrIuOteB9O7uIeCNV5n_1rjrWtu"
+    "Bv-DYVWmsD0051HzLasqtO2hOedN3G-h679fpk7xeaYFAAA"
 )
 
 
@@ -50,6 +61,20 @@ def test_read_trade_url_site_link() -> None:
         ],
         status_option="any",
         max_price=5,
+    )
+    assert skipped_parts(query) == []
+
+
+def test_read_trade_url_new_site_link() -> None:
+    league, query = read_trade_url(NEW_SITE_LINK)
+
+    assert league == "Conquerors of Wraeclast"
+    search = query_to_search(query)
+    assert search.category == "accessory.ring"
+    [group] = search.stat_groups
+    assert (group.type, group.min, len(group.mod_filters)) == ("weight", 250, 23)
+    assert group.mod_filters[0] == ModFilter(
+        stat_id="implicit.stat_3917489142", label="implicit.stat_3917489142", weight=2
     )
     assert skipped_parts(query) == []
 
@@ -223,6 +248,10 @@ def test_skipped_parts_names_what_a_template_cannot_store() -> None:
         ("https://www.pathofexile.com/trade/search/Standard", "not a Path of Exile 2"),
         (
             "https://www.pathofexile.com/trade2/search/poe2/Standard/Ab3dE",
+            "saved on the trade site",
+        ),
+        (
+            "https://pathofexile2.com/trade/search/poe2/Standard/Ab3dE",
             "saved on the trade site",
         ),
         (SITE_LINK[:-20], "Could not read"),

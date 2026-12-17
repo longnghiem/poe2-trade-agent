@@ -1,14 +1,16 @@
+import base64
+import gzip
 import json
 from typing import Any
 from urllib.parse import quote
 
 from app.models import StatGroup, TradeSearch
 
-TRADE_SEARCH_URL = "https://www.pathofexile.com/trade2/search/poe2"
+TRADE_SEARCH_URL = "https://pathofexile2.com/trade/search/poe2"
 
 
 def build_trade_request(search: TradeSearch) -> dict[str, Any]:
-    """Return the JSON that the trade site expects in ?q=."""
+    """Return the search JSON that a trade link carries; the site sorts by price, cheapest first, by itself."""
     query: dict[str, Any] = {
         "status": {"option": search.status_option},
         "stats": [_stat_group(group) for group in search.stat_groups],
@@ -17,7 +19,7 @@ def build_trade_request(search: TradeSearch) -> dict[str, Any]:
     if search.search_text:
         # The site's search box sends free text as "term".
         query["term"] = search.search_text
-    return {"query": query, "sort": {"price": "asc"}}
+    return query
 
 
 def _stat_group(group: StatGroup) -> dict[str, Any]:
@@ -68,7 +70,9 @@ def _add_filter(
 
 
 def build_trade_url(league: str, search: TradeSearch) -> str:
+    """A trade site link in the site's own format: the search JSON, gzip-compressed, then Base64url-encoded."""
     request_json = json.dumps(build_trade_request(search), separators=(",", ":"))
-    return (
-        f"{TRADE_SEARCH_URL}/{quote(league, safe='')}?q={quote(request_json, safe='')}"
-    )
+    # mtime=0, as in the site's own links: the same search gives the same link.
+    compressed = gzip.compress(request_json.encode(), mtime=0)
+    state = base64.urlsafe_b64encode(compressed).decode().rstrip("=")
+    return f"{TRADE_SEARCH_URL}/{quote(league, safe='')}/{state}"

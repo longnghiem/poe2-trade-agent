@@ -1,3 +1,5 @@
+import base64
+import gzip
 import json
 from urllib.parse import quote
 
@@ -9,6 +11,12 @@ from app.services.trade_link import build_trade_url
 from tests.utils import register_and_login
 
 TRADE_LINKS_URL = "/api/v1/trade-links"
+
+
+def site_link(query: dict[str, object]) -> str:
+    """A link as the trade site makes it: the search JSON, gzip-compressed, then Base64url-encoded."""
+    state = base64.urlsafe_b64encode(gzip.compress(json.dumps(query).encode()))
+    return f"https://pathofexile2.com/trade/search/poe2/Standard/{state.decode()}"
 
 
 def test_trade_links_returns_url(client: TestClient) -> None:
@@ -57,8 +65,7 @@ def test_parse_trade_link_uses_mod_labels(client: TestClient, db: Session) -> No
 
 
 def test_parse_trade_link_lists_skipped_parts(client: TestClient) -> None:
-    query = {"query": {"name": "Headhunter", "status": {"option": "any"}}}
-    url = f"https://www.pathofexile.com/trade2/search/poe2/Standard?q={quote(json.dumps(query))}"
+    url = site_link({"name": "Headhunter", "status": {"option": "any"}})
 
     response = client.post(
         f"{TRADE_LINKS_URL}/parse",
@@ -82,6 +89,7 @@ def test_parse_trade_link_keeps_search_text_rarity_and_corrupted(
             },
         }
     }
+    # A link from the site's old address, with the search in ?q=.
     url = f"https://www.pathofexile.com/trade2/search/poe2/Standard?q={quote(json.dumps(query))}"
 
     response = client.post(

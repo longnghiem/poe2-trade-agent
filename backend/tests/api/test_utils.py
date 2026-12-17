@@ -215,8 +215,8 @@ def test_candidates_returns_candidates(
         score=2.0,
         price_divine=364.0,
         listing_count=8,
-        worst_url="https://www.pathofexile.com/trade2/search/poe2/Standard?q=worst",
-        best_url="https://www.pathofexile.com/trade2/search/poe2/Standard?q=best",
+        worst_url="https://pathofexile2.com/trade/search/poe2/Standard/worst",
+        best_url="https://pathofexile2.com/trade/search/poe2/Standard/best",
         worst_max=12,
         best_min=18,
     )
@@ -245,8 +245,8 @@ def test_candidates_returns_candidates(
             "score": 2.0,
             "price_divine": 364.0,
             "listing_count": 8,
-            "worst_url": "https://www.pathofexile.com/trade2/search/poe2/Standard?q=worst",
-            "best_url": "https://www.pathofexile.com/trade2/search/poe2/Standard?q=best",
+            "worst_url": "https://pathofexile2.com/trade/search/poe2/Standard/worst",
+            "best_url": "https://pathofexile2.com/trade/search/poe2/Standard/best",
             "worst_max": 12,
             "best_min": 18,
         }

@@ -1,4 +1,4 @@
-"""Reads a pasted pathofexile.com trade2 search link back into a league and a search."""
+"""Reads a pasted Path of Exile 2 trade search link back into a league and a search."""
 
 import base64
 import binascii
@@ -25,6 +25,10 @@ from app.models import (
 
 logger = logging.getLogger(__name__)
 
+# The path of a PoE2 search: pathofexile2.com/trade/search/poe2/... now, and
+# www.pathofexile.com/trade2/search/poe2/... in older links.
+SEARCH_PATHS = (["trade", "search", "poe2"], ["trade2", "search", "poe2"])
+
 # The trade site's item filters that a template stores, as (filter group, filter).
 STORED_FILTERS = {
     ("type_filters", "category"),
@@ -39,7 +43,7 @@ STORED_FILTERS = {
 
 
 def parse_trade_url(url: str, session: Session) -> ParsedTradeUrl:
-    """Read a trade2 search link, with mod texts as labels, or raise ValueError."""
+    """Read a trade search link, with mod texts as labels, or raise ValueError."""
     league, query = read_trade_url(url)
     search = query_to_search(query)
     _add_mod_labels(search, session)
@@ -47,10 +51,10 @@ def parse_trade_url(url: str, session: Session) -> ParsedTradeUrl:
 
 
 def read_trade_url(url: str) -> tuple[str, dict[str, Any]]:
-    """Return the league and the search query in a trade2 search link."""
+    """Return the league and the search query in a trade search link."""
     parts = urlsplit(url.strip())
     segments = [unquote(segment) for segment in parts.path.split("/") if segment]
-    if len(segments) < 4 or segments[:3] != ["trade2", "search", "poe2"]:
+    if len(segments) < 4 or segments[:3] not in SEARCH_PATHS:
         raise ValueError("This is not a Path of Exile 2 trade search link")
     league = segments[3]
     q_values = parse_qs(parts.query).get("q")
