@@ -349,6 +349,9 @@ export const changeCellUpCls = `${changeCellBaseCls} text-teal-light`
 export const changeCellDownCls = `${changeCellBaseCls} text-danger`
 export const changeCellHugeUpCls = `${changeCellBaseCls} bg-teal-dark font-semibold text-teal-light`
 export const changeCellHugeDownCls = `${changeCellBaseCls} bg-danger-bg font-semibold text-danger`
+// Price-range candidates: the two trade links on top of each other, and the confirm form in a box under its row.
+export const candidateLinksCls = 'flex flex-col gap-1 whitespace-nowrap'
+export const confirmFormCls = 'flex max-w-2xl flex-col gap-3 border border-line-strong p-4'
 
 // Tables: they scroll sideways on narrow screens instead of widening the page.
 export const tableScrollCls = 'overflow-x-auto'

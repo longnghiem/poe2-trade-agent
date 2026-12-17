@@ -1,8 +1,13 @@
 import { z } from 'zod'
 import { apiFetch } from './client'
 import {
+  type ConfirmedPriceRange,
+  type ConfirmedPriceRangeInput,
+  confirmedPriceRangeSchema,
   type CurrencyRatios,
   currencyRatiosSchema,
+  type PriceRangeCandidate,
+  priceRangeCandidateSchema,
   type UniquePrice,
   uniquePriceSchema,
   type UniqueType,
@@ -36,4 +41,43 @@ export function fetchUtilsLinks(league: string): Promise<UtilsLinks> {
 export function fetchUniquePrices(league: string, uniqueType: UniqueType): Promise<UniquePrice[]> {
   const params = new URLSearchParams({ league, type: uniqueType })
   return apiFetch(`/utils/uniques?${params.toString()}`, z.array(uniquePriceSchema))
+}
+
+/** Calls `GET /utils/candidates`: the league's price-range candidates, the most expensive first. */
+export function fetchCandidates(league: string): Promise<PriceRangeCandidate[]> {
+  return apiFetch(`/utils/candidates?${leagueParams(league)}`, z.array(priceRangeCandidateSchema))
+}
+
+/** Calls `GET /utils/confirmed-candidate`: your confirmed price ranges in the league, the last changed first. */
+export function fetchConfirmedRanges(league: string): Promise<ConfirmedPriceRange[]> {
+  return apiFetch(
+    `/utils/confirmed-candidate?${leagueParams(league)}`,
+    z.array(confirmedPriceRangeSchema),
+  )
+}
+
+/** Calls `POST /utils/confirmed-candidate`: saves a new confirmed price range. */
+export function createConfirmedRange(
+  input: ConfirmedPriceRangeInput,
+): Promise<ConfirmedPriceRange> {
+  return apiFetch('/utils/confirmed-candidate', confirmedPriceRangeSchema, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+/** Calls `PUT /utils/confirmed-candidate/{id}`: replaces all fields of one of your confirmed price ranges. */
+export function updateConfirmedRange(
+  id: string,
+  input: ConfirmedPriceRangeInput,
+): Promise<ConfirmedPriceRange> {
+  return apiFetch(`/utils/confirmed-candidate/${id}`, confirmedPriceRangeSchema, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  })
+}
+
+/** Calls `DELETE /utils/confirmed-candidate/{id}`. */
+export function deleteConfirmedRange(id: string): Promise<void> {
+  return apiFetch(`/utils/confirmed-candidate/${id}`, null, { method: 'DELETE' })
 }
