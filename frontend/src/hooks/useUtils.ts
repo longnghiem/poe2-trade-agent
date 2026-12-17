@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchCurrencyRatios, fetchUtilsLinks, refreshCurrencyRatios } from '../api/utils'
+import type { UniqueType } from '../api/schemas'
+import {
+  fetchCurrencyRatios,
+  fetchUniquePrices,
+  fetchUtilsLinks,
+  refreshCurrencyRatios,
+} from '../api/utils'
 
 /** The cache key of a league's currency ratios; the Refresh button writes to the same entry. */
 function ratiosQueryKey(league: string) {
@@ -31,6 +37,16 @@ export function useUtilsLinks(league: string) {
     queryKey: ['utilsLinks', league],
     queryFn: () => fetchUtilsLinks(league),
     staleTime: 60 * 60 * 1000,
+    enabled: league !== '',
+  })
+}
+
+/** Every unique of the category. The backend reads poe.ninja hourly, so the page asks it again after 10 minutes. */
+export function useUniquePrices(league: string, uniqueType: UniqueType) {
+  return useQuery({
+    queryKey: ['uniquePrices', league, uniqueType],
+    queryFn: () => fetchUniquePrices(league, uniqueType),
+    staleTime: 10 * 60 * 1000,
     enabled: league !== '',
   })
 }

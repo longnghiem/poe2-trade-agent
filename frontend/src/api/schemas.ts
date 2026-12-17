@@ -135,3 +135,32 @@ export const utilsLinksSchema = z.object({
   craft_of_exile_url: z.string(),
 })
 export type UtilsLinks = z.infer<typeof utilsLinksSchema>
+
+/** poe.ninja's unique categories; matches `UniqueType` in backend/app/models/market.py. */
+export const uniqueTypeSchema = z.enum([
+  'UniqueWeapons',
+  'UniqueArmours',
+  'UniqueAccessories',
+  'UniqueFlasks',
+  'UniqueJewels',
+  'UniqueCharms',
+  'UniqueTablets',
+])
+export type UniqueType = z.infer<typeof uniqueTypeSchema>
+
+/** One unique on one base type; matches `UniquePrice` in backend/app/models/market.py. */
+export const uniquePriceSchema = z.object({
+  // The name and the base type, e.g. "Redbeak Shortsword"; unique within a category.
+  item_name: z.string(),
+  name: z.string(),
+  base_type: z.string(),
+  icon: z.string().nullable(),
+  price_divine: z.number(),
+  // Listings on the trade site, not sales.
+  listing_count: z.number(),
+  // price_divine × listing_count, in Divine Orbs.
+  market_value: z.number(),
+  // The price change over the last 7 days, in %.
+  change_7d: z.number().nullable(),
+})
+export type UniquePrice = z.infer<typeof uniquePriceSchema>

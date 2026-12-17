@@ -3,8 +3,8 @@ import { pageTitleCls, utilsTabActiveCls, utilsTabCls, utilsTabsCls } from '../s
 
 /** The Utils page's sub pages, one tab each. */
 const UTILS_TABS: { to: string; label: string }[] = [
-  { to: '/utils/notes', label: 'Notes' },
   { to: '/utils/market', label: 'Market' },
+  { to: '/utils/notes', label: 'Notes' },
 ]
 
 /** Highlights the tab of the sub page you're on. */
