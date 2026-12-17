@@ -2,9 +2,16 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
 from app.api.routes import utils as utils_routes
-from app.models import CurrencyRatios, UniquePrice, UniqueType, UtilsLinks
+from app.models import (
+    CurrencyRatios,
+    PriceRangeCandidate,
+    UniquePrice,
+    UniqueType,
+    UtilsLinks,
+)
 from app.services.poe_ninja import MarketDataUnavailableError
 from tests.utils import register_and_login
 
@@ -12,6 +19,7 @@ RATIOS_URL = "/api/v1/utils/ratios"
 REFRESH_URL = "/api/v1/utils/ratios/refresh"
 LINKS_URL = "/api/v1/utils/links"
 UNIQUES_URL = "/api/v1/utils/uniques"
+CANDIDATES_URL = "/api/v1/utils/candidates"
 
 RATIOS = CurrencyRatios(
     league="Standard",
@@ -193,7 +201,80 @@ def test_uniques_unavailable_returns_503(
     assert response.json()["detail"] == utils_routes.UNIQUES_UNAVAILABLE
 
 
-@pytest.mark.parametrize("url", [RATIOS_URL, LINKS_URL])
+def test_candidates_returns_candidates(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[str] = []
+    candidate = PriceRangeCandidate(
+        item_name="Headhunter Heavy Belt",
+        name="Headhunter",
+        unique_type="UniqueAccessories",
+        mod_text="+(10-20) to Strength",
+        roll_low=10,
+        roll_high=20,
+        score=2.0,
+        price_divine=364.0,
+        listing_count=8,
+        worst_url="https://www.pathofexile.com/trade2/search/poe2/Standard?q=worst",
+        best_url="https://www.pathofexile.com/trade2/search/poe2/Standard?q=best",
+        worst_max=12,
+        best_min=18,
+    )
+
+    def find_candidates(_session: Session, league: str) -> list[PriceRangeCandidate]:
+        asked.append(league)
+        return [candidate]
+
+    monkeypatch.setattr(utils_routes, "find_candidates", find_candidates)
+
+    response = client.get(
+        CANDIDATES_URL,
+        params={"league": "Runes of Aldur"},
+        headers=register_and_login(client),
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "item_name": "Headhunter Heavy Belt",
+            "name": "Headhunter",
+            "unique_type": "UniqueAccessories",
+            "mod_text": "+(10-20) to Strength",
+            "roll_low": 10,
+            "roll_high": 20,
+            "score": 2.0,
+            "price_divine": 364.0,
+            "listing_count": 8,
+            "worst_url": "https://www.pathofexile.com/trade2/search/poe2/Standard?q=worst",
+            "best_url": "https://www.pathofexile.com/trade2/search/poe2/Standard?q=best",
+            "worst_max": 12,
+            "best_min": 18,
+        }
+    ]
+    assert asked == ["Runes of Aldur"]
+
+
+def test_candidates_unavailable_returns_503(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def candidates_unavailable(
+        _session: Session, league: str
+    ) -> list[PriceRangeCandidate]:
+        raise MarketDataUnavailableError(f"No UniqueWeapons for {league}")
+
+    monkeypatch.setattr(utils_routes, "find_candidates", candidates_unavailable)
+
+    response = client.get(
+        CANDIDATES_URL,
+        params={"league": "Standard"},
+        headers=register_and_login(client),
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == utils_routes.UNIQUES_UNAVAILABLE
+
+
+@pytest.mark.parametrize("url", [RATIOS_URL, LINKS_URL, CANDIDATES_URL])
 def test_utils_without_league_returns_422(client: TestClient, url: str) -> None:
     response = client.get(url, headers=register_and_login(client))
 
@@ -207,6 +288,7 @@ def test_utils_without_league_returns_422(client: TestClient, url: str) -> None:
         ("POST", REFRESH_URL),
         ("GET", LINKS_URL),
         ("GET", UNIQUES_URL),
+        ("GET", CANDIDATES_URL),
     ],
 )
 def test_utils_without_token_returns_401(
