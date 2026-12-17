@@ -92,8 +92,8 @@ def query_to_search(query: dict[str, Any]) -> TradeSearch:
     status: dict[str, Any] = query.get("status") or {}
     option: Any = status.get("option")
     return TradeSearch(
-        # The text typed in the site's search box, e.g. "Obliterator bow".
-        search_text=query.get("term"),
+        # The text typed in the site's search box, e.g. "Obliterator bow", or else the item picked from its list.
+        search_text=query.get("term") or _picked_item(query),
         category=category.get("option"),
         rarity=rarity.get("option"),
         corrupted=_corrupted(misc_group),
@@ -116,8 +116,9 @@ def skipped_parts(query: dict[str, Any]) -> list[str]:
     Disabled stat groups, mods and filter groups aren't named: the trade site ignores them too.
     """
     skipped: list[str] = []
-    # An item picked from the site's list; free text ("term") is stored.
-    if query.get("name") or query.get("type"):
+    # An item picked from the site's list is stored as search text, unless the link has free text ("term") too.
+    picked = query.get("name") or query.get("type")
+    if picked and (query.get("term") or _picked_item(query) is None):
         skipped.append("the item name or type")
     for group in query.get("stats") or []:
         group_type = group.get("type")
@@ -138,6 +139,16 @@ def skipped_parts(query: dict[str, Any]) -> list[str]:
         skipped.append(f'the seller status "{option}"')
     # Two "not" groups are named once.
     return list(dict.fromkeys(skipped))
+
+
+def _picked_item(query: dict[str, Any]) -> str | None:
+    """The item picked from the site's list as one text, e.g. "Headhunter Heavy Belt" or "Delirium Tablet".
+
+    The site searches the same items when this text is typed in its search box.
+    """
+    parts = [query.get("name"), query.get("type")]
+    text = " ".join(part for part in parts if isinstance(part, str) and part)
+    return text or None
 
 
 def _item_filters(filters: dict[str, Any]) -> dict[str, dict[str, FilterValue]]:

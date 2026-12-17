@@ -186,6 +186,20 @@ def test_query_to_search_reads_search_text_and_rarity() -> None:
 
 
 @pytest.mark.parametrize(
+    ("query", "search_text"),
+    [
+        ({"name": "Headhunter", "type": "Heavy Belt"}, "Headhunter Heavy Belt"),
+        ({"type": "Delirium Tablet"}, "Delirium Tablet"),
+    ],
+)
+def test_query_to_search_reads_the_picked_item_as_search_text(
+    query: dict[str, str], search_text: str
+) -> None:
+    assert query_to_search(query).search_text == search_text
+    assert skipped_parts(query) == []
+
+
+@pytest.mark.parametrize(
     ("option", "corrupted"),
     [("true", True), ("false", False), (True, True), (False, False)],
 )
@@ -215,6 +229,8 @@ def test_query_to_search_disabled_misc_filters_mean_any_corrupted() -> None:
 def test_skipped_parts_names_what_a_template_cannot_store() -> None:
     query = {
         "status": {"option": "online"},
+        # A link with free text keeps it; the picked item is left out.
+        "term": "Mageblood",
         "type": "Leather Belt",
         "stats": [
             {"type": "and", "filters": [{"id": "a", "disabled": True}]},

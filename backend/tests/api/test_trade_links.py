@@ -65,7 +65,7 @@ def test_parse_trade_link_uses_mod_labels(client: TestClient, db: Session) -> No
 
 
 def test_parse_trade_link_lists_skipped_parts(client: TestClient) -> None:
-    url = site_link({"name": "Headhunter", "status": {"option": "any"}})
+    url = site_link({"status": {"option": "online"}})
 
     response = client.post(
         f"{TRADE_LINKS_URL}/parse",
@@ -74,7 +74,7 @@ def test_parse_trade_link_lists_skipped_parts(client: TestClient) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json()["skipped"] == ["the item name or type"]
+    assert response.json()["skipped"] == ['the seller status "online"']
 
 
 def test_parse_trade_link_keeps_search_text_rarity_and_corrupted(
