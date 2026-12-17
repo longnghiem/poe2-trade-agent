@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.routes import (
     auth,
+    confirmed_ranges,
     health,
     leagues,
     library,
@@ -26,3 +27,4 @@ api_router.include_router(trade_links.router)
 api_router.include_router(library.router)
 api_router.include_router(notes.router)
 api_router.include_router(utils.router)
+api_router.include_router(confirmed_ranges.router)
