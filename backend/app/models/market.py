@@ -54,3 +54,27 @@ class UniquePrice(SQLModel):
     market_value: float
     # The price change over the last 7 days, in %; None when poe.ninja has no trend yet.
     change_7d: float | None = None
+
+
+class PriceRangeCandidate(SQLModel):
+    """A unique whose price may depend strongly on one mod's roll, with trade links to its low and high rolls."""
+
+    # poe.ninja's id: the name and the base type, e.g. "Rite of Passage Ornate Flask"; the links search for it.
+    item_name: str
+    name: str
+    unique_type: UniqueType
+    # The mod whose roll matters, as the game shows it, e.g. "+(10-20) to Strength".
+    mod_text: str
+    roll_low: float
+    roll_high: float
+    # roll_high / roll_low: how many times bigger the best roll is than the worst.
+    score: float
+    # poe.ninja's one price for every roll of the item, in Divine Orbs.
+    price_divine: float
+    listing_count: int
+    # Trade links for a roll of at most worst_max and at least best_min. None when the mod has two ranges or
+    # no trade stat.
+    worst_url: str | None = None
+    best_url: str | None = None
+    worst_max: float | None = None
+    best_min: float | None = None

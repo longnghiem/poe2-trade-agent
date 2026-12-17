@@ -56,6 +56,7 @@ All routes start with `/api/v1`. 🔒 = needs a login token (`Authorization: Bea
 | POST | `/utils/ratios/refresh?league=` 🔒 | Reads the ratios from poe.ninja again (at most once a minute) |
 | GET | `/utils/links?league=` 🔒 | poe.ninja's unique weapons page for the league, and Craft of Exile |
 | GET | `/utils/uniques?league=&type=` 🔒 | Uniques of one category (e.g. `UniqueWeapons`) with price in Divine, listings and market value, from poe.ninja |
+| GET | `/utils/candidates?league=` 🔒 | Uniques whose price may depend on one mod's roll, with trade links to a low and a high roll (computed once a day) |
 | GET, POST | `/templates` 🔒 | Lists or creates your templates |
 | GET, PUT, DELETE | `/templates/{id}` 🔒 | Reads, replaces or deletes one of your templates |
 | POST | `/trade-links` 🔒 | Builds a trade site link from a search |
